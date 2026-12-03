@@ -1,0 +1,133 @@
+AFHAM AYUB — PORTFOLIO PERSONAL INFO & COPY
+==================================================
+
+CORE INFORMATION
+----------------
+Full name: Afham Ayub
+Location: Lahore, Pakistan
+Education: BS Computer Science student at FAST University
+Current semester: Third semester
+
+Projects:
+- Chess game
+- Candy Crush prototype
+
+Interests:
+- Agentic AI
+- AI automation
+- Coding
+- Developing useful, original tools
+
+Hobby:
+- Sketching
+
+Social profiles:
+- Instagram: @afhamyub
+- LinkedIn: https://www.linkedin.com/in/afham-ayub-75b183425
+- GitHub: https://github.com/Afhamyub
+
+
+PORTFOLIO POSITIONING
+---------------------
+Afham Ayub is a computer science student who learns by building. His work
+sits between code, playful experimentation, and curiosity about how AI can
+become genuinely useful. From game logic to agentic workflows, he is drawn
+to ideas that can be tested, improved, and turned into working tools.
+
+
+ONE-LINE INTRO OPTIONS
+----------------------
+1. Computer science at FAST. Curiosity everywhere else.
+2. I build games, explore intelligent systems, and turn curiosity into code.
+3. A computer science student learning through code, play, and experimentation.
+4. Building small worlds, useful tools, and a better understanding of how
+   technology works.
+
+
+SHORT HERO COPY
+---------------
+I’m Afham Ayub, a BS Computer Science student at FAST University in Lahore.
+I build games, explore agentic AI and automation, and follow ideas until they
+become something I can run, test, and improve.
+
+
+ABOUT COPY — RECOMMENDED
+------------------------
+I’m Afham Ayub, a third-semester Computer Science student at FAST University
+in Lahore. I’m interested in the point where logic becomes interactive:
+games that respond to a player, automations that remove repetitive work, and
+AI agents that can do more than simply answer a question.
+
+I learn best by making things. A chess game taught me to think in rules,
+states, and consequences. A Candy Crush prototype made me pay attention to
+patterns, feedback, and the small details that make an interaction satisfying.
+These projects are early steps, but they reflect how I like to work: start
+with curiosity, build a working version, then keep refining it.
+
+Away from the screen, I sketch. It slows me down, sharpens observation, and
+reminds me that good ideas often begin before the code does. I’m currently
+exploring agentic AI, AI automation, and new tools that combine thoughtful
+engineering with a clear purpose.
+
+
+SHORT ABOUT VERSION
+-------------------
+I’m a third-semester BS Computer Science student at FAST University, based
+in Lahore. I learn by building—games, prototypes, automations, and experiments
+with agentic AI. When I’m away from code, I sketch; both practices help me
+observe carefully, test ideas, and turn curiosity into something tangible.
+
+
+PROJECT COPY
+------------
+Chess Game
+Every move is a decision. This project helped me explore game rules, board
+state, valid movement, and the logic required to turn a familiar game into a
+working digital system.
+
+Candy Crush Prototype
+A small study in patterns, feedback, and chain reactions. I built this
+prototype to understand how simple rules and responsive interactions can
+create an engaging experience.
+
+
+INTEREST COPY
+-------------
+Agentic AI
+I’m curious about AI systems that can reason through steps, use tools, and
+take meaningful action—not just generate an answer.
+
+AI Automation
+I want to explore workflows that reduce repetitive effort and make useful
+processes faster, clearer, and more dependable.
+
+Coding & Tool Building
+I enjoy taking an idea from “what if?” to a working experiment, then learning
+from what breaks, what works, and what could be better.
+
+Sketching
+Sketching is my way of slowing down and paying attention. It gives me another
+language for exploring form, mood, and ideas before they become interfaces.
+
+
+PERSONAL TAGLINES
+-----------------
+- Still learning. Always making.
+- Built out of curiosity.
+- Code, games, sketches, and intelligent experiments.
+- Ideas become clearer when you build them.
+- Learning the rules. Testing the possibilities.
+
+
+VOICE DIRECTION
+---------------
+The portfolio should sound:
+- Curious, not uncertain
+- Ambitious, not exaggerated
+- Playful, not childish
+- Technical, but easy to understand
+- Honest about being a student while showing serious intent
+
+Avoid claiming professional experience, client work, or expertise that has
+not yet been earned. The strongest story is authentic: a student who observes,
+experiments, builds, and is steadily developing a distinctive point of view.
