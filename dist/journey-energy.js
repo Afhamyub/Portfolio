@@ -12,7 +12,7 @@ window.createJourneyEnergy = function (canvas) {
 
   const COLORS = ['#2846b8', '#9fb2ea', '#e3c98f', '#a3c4aa', '#ffffff'];
   const INK = '#14161a';
-  const TURN = 220;     // px of height per full twist of the braid
+  const TURN = 300;     // px of height per full twist of the braid
   const STEP = 5;       // px between samples along each strand
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const mix = (a, b, t) => a + (b - a) * t;
@@ -56,7 +56,7 @@ window.createJourneyEnergy = function (canvas) {
     const outline = thick + edge * 2;
     const drop = narrow ? 3 : 4;                  // hard shadow offset
     const cx = w / 2;
-    const tight = Math.min(w * 0.16, 26);         // bundle radius, constant
+    const tight = Math.min(w * 0.2, 36);         // bundle radius, constant
     const claspW = tight * 2 + outline + 16;
     const claspH = narrow ? 20 : 28;
     const top = 8 + claspH / 2;                   // strands start under the clasp
