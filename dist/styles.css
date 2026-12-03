@@ -226,6 +226,10 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .text-button{padding:8px 14px;font:500 12px var(--sans)}
 .text-button:hover{color:var(--paper)}
 .knight-board{border:var(--bw) solid var(--line);border-radius:var(--radius-sm);overflow:hidden;box-shadow:var(--hard)}
+/* Tracks may shrink below the glyph's size, and the glyph scales with the board,
+   so all 64 squares fit however small the board gets. */
+.knight-board{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));container-type:inline-size}
+.knight-square{min-width:0;min-height:0;font-size:9cqw}
 .knight-square{background:#fff;color:var(--paper)}
 .knight-square.is-dark{background:#c8d2f0}
 .knight-square.is-legal:after{background:var(--paper);opacity:.7}
@@ -279,6 +283,13 @@ footer{border-top:var(--bw) solid var(--line);color:var(--muted)}
   .social-links{gap:16px}
   .social-links a{padding:20px}
   .marquee-track{padding:18px 0}
+}
+/* Short desktop windows: the arrows sit in the hint row beside the GitHub link
+   rather than over the caption and progress bar. */
+@media(min-width:821px) and (max-height:599px){
+  .is-horizontal .work-controls{top:auto;bottom:16px;right:calc(var(--pad) + 104px)}
+  .is-horizontal .work-controls button{width:36px;height:36px}
+  .is-horizontal .work-hint{min-height:40px}
 }
 @media(prefers-reduced-motion:reduce){
   .marquee-track[aria-hidden]{display:none}
