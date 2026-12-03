@@ -101,11 +101,12 @@ html.smooth-scroll-active{scroll-behavior:auto;overscroll-behavior-y:none}
    ========================================================================== */
 
 /* ---- base ---------------------------------------------------------------- */
-body{font-weight:400;background-color:var(--ink);background-image:var(--grid);background-size:64px 64px;background-attachment:fixed;-webkit-font-smoothing:antialiased}
-body:before{opacity:0}
+body{font-weight:400;background-color:var(--ink);background-image:var(--grid);background-size:64px 64px;-webkit-font-smoothing:antialiased}
+body:before{display:none}
 .starfield,.hero-grid{display:none}
 .hero:after,.work:after{display:none}
-.intro,.about-story,.about-content{background-color:var(--ink);background-image:var(--grid);background-size:64px 64px;background-attachment:fixed}
+/* The grid scrolls with the page: a fixed background repaints the whole viewport on every scroll frame. */
+.intro,.about-story,.about-content{background-color:var(--ink);background-image:var(--grid);background-size:64px 64px}
 ::selection{background:var(--tint-blue);color:var(--paper)}
 a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--main);outline-offset:3px}
 .scroll-progress{height:3px;background:var(--main)}

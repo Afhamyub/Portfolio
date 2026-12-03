@@ -271,7 +271,7 @@ function smoothScrollTick(time) {
   smoothRunning = true;
   const delta = Math.min(40,smoothLastTime ? time-smoothLastTime : 16.7);
   smoothLastTime = time;
-  const ease = 1-Math.exp(-delta/210);
+  const ease = 1-Math.exp(-delta/120);   // ~0.35s to settle: smooth without feeling late
   smoothCurrent = mix(smoothCurrent,smoothTarget,ease);
   if (Math.abs(smoothTarget-smoothCurrent) < .35) smoothCurrent = smoothTarget;
   window.scrollTo(0,smoothCurrent);
@@ -464,7 +464,10 @@ function render(time) {
     updateWorkUI(horizontal ? state.work : target.work);
     scenePainted=true;
   }
-  const journeyBounds=timeline.getBoundingClientRect();
+  // From cached geometry: reading layout here, after this frame's style writes,
+  // would force a synchronous layout on every frame.
+  const journeyTopInView=geometry.journeyTop-scrollPosition;
+  const journeyBounds={top:journeyTopInView,bottom:journeyTopInView+geometry.journeyHeight};
   const journeyActive=!reduced && journeyBounds.bottom>0 && journeyBounds.top<innerHeight;
   if(journeyActive || (reduced && sceneChanged)) journeyEnergy.draw(reduced?0:time,reduced?1:state.journey);
   const starsActive=drawVisibleStarfields(time);
