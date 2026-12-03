@@ -2,7 +2,7 @@
    black outlines and hard offset shadows weave over and under one another. The
    braid hangs from a clasp, grows down the page as you scroll, splays loose at
    its growing tip and tightens above it, and twists slowly while on screen.
-   Colours are the neobrutalism.dev chart palette.
+   Colours follow the page palette: cobalt, two tints and white.
    The portfolio's render loop owns scheduling: it calls resize() on layout
    changes and draw(time, progress) each frame while the section is visible,
    or draw(0, 1) once under reduced motion. */
@@ -10,8 +10,8 @@ window.createJourneyEnergy = function (canvas) {
   const ctx = canvas.getContext('2d');
   if (!ctx) { canvas.classList.add('energy-fallback'); return {draw(){}, resize(){}}; }
 
-  const COLORS = ['#5294ff', '#ff4d50', '#facc00', '#05e17a', '#7a83ff'];
-  const INK = '#000';
+  const COLORS = ['#2846b8', '#9fb2ea', '#e3c98f', '#a3c4aa', '#ffffff'];
+  const INK = '#14161a';
   const TURN = 280;     // px of height per full twist of the braid
   const STEP = 5;       // px between samples along each strand
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -127,10 +127,10 @@ window.createJourneyEnergy = function (canvas) {
     // The clasp the braid hangs from: a small neutral card, drawn last.
     const left = cx - claspW / 2;
     ctx.fillStyle = INK;
-    box(left + drop, 8 + drop, claspW, claspH, 5);
-    box(left, 8, claspW, claspH, 5);
+    box(left + drop, 8 + drop, claspW, claspH, 8);
+    box(left, 8, claspW, claspH, 8);
     ctx.fillStyle = '#fff';
-    box(left + 2, 10, claspW - 4, claspH - 4, 3.5);
+    box(left + 2, 10, claspW - 4, claspH - 4, 6.5);
     ctx.fillStyle = INK;
     box(cx - claspW * 0.22, 8 + claspH / 2 - 1.5, claspW * 0.44, 3, 1.5);
   }
