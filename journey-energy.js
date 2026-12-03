@@ -1,7 +1,7 @@
 /* Neo-brutalist braid for the Journey timeline. Five flat-coloured strands with
-   black outlines and hard offset shadows weave over and under one another. The
-   braid hangs from a clasp, grows down the page as you scroll, splays loose at
-   its growing tip and tightens above it, and twists slowly while on screen.
+   black outlines and hard offset shadows weave over and under one another in a
+   straight, compact column. The braid hangs from a clasp, grows down the page
+   as you scroll at a constant width, and twists slowly while on screen.
    Colours follow the page palette: cobalt, two tints and white.
    The portfolio's render loop owns scheduling: it calls resize() on layout
    changes and draw(time, progress) each frame while the section is visible,
@@ -12,11 +12,10 @@ window.createJourneyEnergy = function (canvas) {
 
   const COLORS = ['#2846b8', '#9fb2ea', '#e3c98f', '#a3c4aa', '#ffffff'];
   const INK = '#14161a';
-  const TURN = 280;     // px of height per full twist of the braid
+  const TURN = 220;     // px of height per full twist of the braid
   const STEP = 5;       // px between samples along each strand
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const mix = (a, b, t) => a + (b - a) * t;
-  const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
   let w = 0, h = 0, dpr = 1;
 
@@ -57,8 +56,7 @@ window.createJourneyEnergy = function (canvas) {
     const outline = thick + edge * 2;
     const drop = narrow ? 3 : 4;                  // hard shadow offset
     const cx = w / 2;
-    const tight = Math.min(w * 0.2, 46);          // bundle radius once formed
-    const loose = Math.max(tight, Math.min(w * 0.5 - outline - drop, 96));
+    const tight = Math.min(w * 0.16, 26);         // bundle radius, constant
     const claspW = tight * 2 + outline + 16;
     const claspH = narrow ? 20 : 28;
     const top = 8 + claspH / 2;                   // strands start under the clasp
@@ -73,19 +71,16 @@ window.createJourneyEnergy = function (canvas) {
         let run = null, sign = 0, x = cx;
         for (let y = top; ; y += STEP) {
           const yy = Math.min(y, tipY);
-          const formed = smooth(0, 140, tipY - yy);            // loose at the tip
-          const anchored = smooth(top, top + 120, yy);         // still at the clasp
-          const radius = mix(loose, tight, formed) * mix(.35, 1, anchored);
           const angle = (yy - top) / TURN * Math.PI * 2 + phase + t * 0.8 + progress * 5;
-          const sway = Math.sin(yy * 0.005 + t * 0.4) * w * 0.06 * formed * anchored;
-          x = cx + sway + radius * Math.sin(angle);
+          x = cx + tight * Math.sin(angle);
           const depth = Math.cos(angle);
           const s = depth >= 0 ? 1 : -1;
           // A new run starts each time the strand passes from behind to in front.
+          // Neighbouring runs overlap by one sample so no seam shows between them.
           if (!run || s !== sign) {
             const prev = run;
             run = { color: COLORS[i], pts: [], sum: 0, n: 0 };
-            if (prev) run.pts.push(prev.pts[prev.pts.length - 2], prev.pts[prev.pts.length - 1]);
+            if (prev) { prev.pts.push(x, yy); run.pts.push(prev.pts[prev.pts.length - 4], prev.pts[prev.pts.length - 3]); }
             items.push(run);
             sign = s;
           }
@@ -102,7 +97,7 @@ window.createJourneyEnergy = function (canvas) {
       // shadow on them.
       items.sort((a, b) => (a.bead ? a.key : a.sum / a.n) - (b.bead ? b.key : b.sum / b.n));
       ctx.lineJoin = 'round';
-      ctx.lineCap = 'butt';
+      ctx.lineCap = 'round';
       const beadR = thick * 0.85 + edge;
       for (const it of items) {
         if (it.bead) {
