@@ -1,0 +1,10 @@
+.sites-runtime/
+*.tgz
+*.tar.gz
+
+# Agent tooling and local QA scratch
+.agents/
+.playwright-mcp/
+
+# Local preview screenshots
+/*.png
