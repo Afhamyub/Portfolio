@@ -493,6 +493,7 @@ addEventListener('wheel',event=>{
   const delta = clamp(input*unit,-150,150);
   if (!smoothRunning) smoothTarget = smoothCurrent = scrollY;
   setScrollTarget(smoothTarget+delta*.82);
+  scheduleWorkSnap(Math.sign(delta));
 },{passive:false});
 addEventListener('keydown',event=>{
   if (!canLockScroll() || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -508,6 +509,7 @@ addEventListener('keydown',event=>{
     event.preventDefault();
     if (!smoothRunning) smoothTarget = smoothCurrent = scrollY;
     setScrollTarget(smoothTarget+amounts[event.key]);
+    scheduleWorkSnap(Math.sign(amounts[event.key]));
   }
 });
 workWindow.addEventListener('scroll', requestRender, {passive:true});
@@ -560,6 +562,23 @@ function moveProject(direction) {
   const progress = index/(projectCards.length-1);
   if (horizontal) movePage(geometry.workTop+geometry.distance*progress,reduced?'instant':'smooth');
   else workWindow.scrollTo({left:progress*geometry.range,behavior:reduced?'instant':'smooth'});
+}
+// Inside the pinned gallery, a pause in wheel or key scrolling settles on the
+// nearest card in the direction of travel, so a card never rests half in view.
+let workSnapTimer=0, workSnapDirection=0;
+function scheduleWorkSnap(direction){
+  if (!horizontal || projectCards.length<2 || !direction) return;
+  workSnapDirection=direction;
+  clearTimeout(workSnapTimer);
+  workSnapTimer=setTimeout(snapWork,140);
+}
+function snapWork(){
+  const start=geometry.workTop, end=start+geometry.distance;
+  if (!horizontal || !canLockScroll() || smoothTarget<=start || smoothTarget>=end) return;
+  const steps=projectCards.length-1;
+  const position=(smoothTarget-start)/geometry.distance*steps;
+  const index=clamp(workSnapDirection>0?Math.ceil(position-.05):Math.floor(position+.05),0,steps);
+  setScrollTarget(start+geometry.distance*index/steps);
 }
 workPrev.addEventListener('click',()=>moveProject(-1));
 workNext.addEventListener('click',()=>moveProject(1));

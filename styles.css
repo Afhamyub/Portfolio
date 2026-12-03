@@ -240,6 +240,14 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .work-controls button{font-weight:700}
 /* Room inside the clipped gallery so the hard shadows are not cut off. */
 .project-list{padding:2px 8px 8px 2px}
+/* Desktop timeline: equal side room on both ends, so the first card rests
+   centred at the start and the last centred at the end (script.js snaps to
+   these stops). Sizes come from the gallery window, not the viewport. */
+@media(min-width:1101px){
+  .is-horizontal .work-window{container-type:inline-size}
+  .is-horizontal .project-card{width:min(82cqw,1184px)}
+  .is-horizontal .project-list{padding-left:calc((100cqw - min(82cqw,1184px))/2);padding-right:calc((100cqw - min(82cqw,1184px))/2)}
+}
 .project-art{background:#fff}
 .project-candy .project-art{background:var(--tint-sand)}
 .project-caption h3{font-size:28px;letter-spacing:-.03em}
