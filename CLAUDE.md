@@ -65,7 +65,7 @@ rAF loops, scroll listeners that animate, or a scrolling library — hook into t
 
 Also in this file: the intro lockup, the SVG mask "portal" zoom over the About section (it samples
 rendered font metrics so the zoom lands inside the letterform), seeded canvas starfields gated by
-`IntersectionObserver`, the draggable chrome-star charm (pointer physics), the knight-movement chess
+`IntersectionObserver`, the draggable Spider-Man crochet charm (pointer physics), the knight-movement chess
 study, the Candy Crush board, the custom cursor, and the mobile menu.
 
 ### Companion scripts
