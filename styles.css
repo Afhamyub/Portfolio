@@ -225,12 +225,12 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 
 /* ---- interests detail: four cards on quiet tints ---------------------------- */
 .expertise-list{gap:32px}
-.expertise-row{padding:32px;gap:16px;background:#fff}
+.expertise-row{--card-tint:#fff;--card-rgb:255,255,255;padding:32px;gap:16px;background-color:var(--card-tint);background-image:linear-gradient(to top right,rgba(var(--card-rgb),.95) 0%,rgba(var(--card-rgb),.58) 44%,rgba(var(--card-rgb),.12) 100%),radial-gradient(circle at 8px 8px,rgba(20,22,26,.42) 1.2px,transparent 1.45px),linear-gradient(90deg,rgba(20,22,26,.1) 1px,transparent 0),linear-gradient(rgba(20,22,26,.1) 1px,transparent 0);background-size:auto,16px 16px,16px 16px,16px 16px;background-position:0 0,0 0,7.5px 0,0 7.5px}
 .expertise-row:before{display:none}
-.expertise-row:nth-child(1){background:var(--tint-blue)}
-.expertise-row:nth-child(2){background:var(--tint-sand)}
-.expertise-row:nth-child(3){background:var(--tint-sage)}
-.expertise-row:nth-child(4){background:var(--tint-stone)}
+.expertise-row:nth-child(1){--card-tint:var(--tint-blue);--card-rgb:228,233,248}
+.expertise-row:nth-child(2){--card-tint:var(--tint-sand);--card-rgb:240,232,216}
+.expertise-row:nth-child(3){--card-tint:var(--tint-sage);--card-rgb:226,235,228}
+.expertise-row:nth-child(4){--card-tint:var(--tint-stone);--card-rgb:235,231,224}
 .expertise-row>p{max-width:480px;color:var(--muted);font-size:16px;line-height:1.65}
 .expertise-row .tag-list{margin-top:8px}
 
