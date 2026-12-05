@@ -87,7 +87,7 @@ html.smooth-scroll-active{scroll-behavior:auto;overscroll-behavior-y:none}
 /* The energy canvas sits in the gutter; entries retain natural document sizing. */
 .js .timeline-item.reveal{opacity:1;translate:none;transition:none}.wipe-line{position:relative;display:block;width:fit-content;max-width:100%;overflow:hidden}.wipe-ink{opacity:0}.wipe-block{position:absolute;inset:0;pointer-events:none;background:var(--steel);transform:scaleX(0);transform-origin:left center}.timeline-item p .wipe-block{background:#536577}.wipe-played .wipe-block{animation:journey-block 1.3s cubic-bezier(.77,0,.175,1) var(--wipe-delay) both}.wipe-played .wipe-ink{animation:journey-ink 1.3s linear var(--wipe-delay) both}.wipe-complete .wipe-ink{opacity:1;animation:none}.wipe-complete .wipe-block{display:none}@keyframes journey-block{0%{transform:scaleX(0);transform-origin:left}49.9%{transform:scaleX(1);transform-origin:left}50%{transform:scaleX(1);transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}@keyframes journey-ink{0%,49.9%{opacity:0}50%,100%{opacity:1}}@media(prefers-reduced-motion:reduce){.wipe-ink{opacity:1!important}.wipe-block{display:none!important}}
 .journey-energy{mix-blend-mode:screen}
-.timeline{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(4,minmax(224px,auto));gap:32px 20%;padding:32px 0}.timeline-item{width:100%;max-width:440px;padding:24px 0;align-self:center}.timeline-year{margin-bottom:16px}.timeline-year strong{font:500 24px/1.2 var(--sans);letter-spacing:-.03em}.timeline-item h3{font-size:24px}.timeline-item p{font-size:16px;line-height:1.7;margin-bottom:16px}.journey-energy{position:absolute;top:0;bottom:0;left:28%;width:44%;height:100%;pointer-events:none}.energy-fallback{background:linear-gradient(90deg,transparent 48%,#7e9aaf55 50%,transparent 52%)}
+.timeline{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(4,minmax(224px,auto));gap:32px 20%;padding:32px 0}.timeline-item{width:100%;max-width:440px;padding:24px 0;align-self:center}.timeline-year{margin-bottom:16px}.timeline-year strong{font:500 24px/1.2 var(--sans);letter-spacing:-.03em}.timeline-item h3{font-size:24px}.timeline-item p{font-size:16px;line-height:1.7;margin-bottom:16px}.journey-energy{position:absolute;top:0;bottom:0;left:28%;width:44%;height:100%;pointer-events:none}.energy-fallback{background:linear-gradient(90deg,transparent 48%,rgba(40,70,184,.35) 50%,transparent 52%)}
 @media(max-width:820px){.timeline{column-gap:16%}.timeline-item h3{font-size:22px}.timeline-year strong{font-size:22px}}
 @media(max-width:580px){.timeline{display:flex;gap:40px;padding:24px 0 24px 40px}.timeline-item{max-width:none;padding:24px 0 0}.journey-energy{left:-26px;width:72px}.timeline-year{gap:8px}.timeline-item h3{font-size:22px}.timeline-item p{font-size:15px}}
 
@@ -283,7 +283,7 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .timeline-item p .wipe-block{background:var(--tint-blue)}
 /* The braid canvas fills the gap between the two columns; it draws its own
    outlines and shadows, so it needs no frame or blending. */
-.journey-energy{mix-blend-mode:normal;left:40%;width:20%;top:0;height:100%}
+.journey-energy{mix-blend-mode:normal;left:38%;width:24%;top:0;height:100%}
 
 /* ---- contact ----------------------------------------------------------------- */
 .contact{background:var(--tint-sand);border-top:var(--bw) solid var(--line)}
@@ -301,7 +301,7 @@ footer{border-top:var(--bw) solid var(--line);color:var(--muted)}
   .portrait-rails{opacity:.55}
   .title-secondary{margin-left:0}
   .section-number{padding:2px 8px;font-size:11px}
-  .journey-energy{left:42%;width:16%}
+  .journey-energy{left:40%;width:20%}
   .expertise-row,.timeline-item{padding:24px}
 }
 @media(max-width:580px){
@@ -310,7 +310,7 @@ footer{border-top:var(--bw) solid var(--line);color:var(--muted)}
   .expertise-row h3{font-size:28px}
   .timeline{padding-left:80px}
   .timeline-item h3{font-size:22px}
-  .journey-energy{left:0;width:64px}
+  .journey-energy{left:0;width:80px}
   .social-links{gap:16px}
   .social-links a{padding:20px}
   .marquee-track{padding:18px 0}
