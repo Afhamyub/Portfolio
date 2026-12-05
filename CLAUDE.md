@@ -77,6 +77,13 @@ study, the Candy Crush board, the custom cursor, and the mobile menu.
 - `dist/journey-text.js` — self-contained IIFE that wraps timeline words in spans for a line-wipe
   reveal, keeping the original heading/paragraph semantics, and skips the wrapping entirely under
   reduced motion.
+- `dist/footer-crew.js` — self-contained IIFE for the sketchbook footer: it measures `Baunk`, builds
+  the AFHAM wordmark and its crew of characters as one SVG, and owns **its own** `requestAnimationFrame`
+  (eye tracking, blinks, drifting doodles, 8 fps line boil). That loop is the one exception to the
+  single-engine rule above — nothing in it is scroll-linked — and it runs only while the footer is on
+  screen and the tab is visible, never under reduced motion. Because the built SVG is taller than the
+  markup it replaces, it dispatches a `resize` event so `script.js` re-measures; without that the
+  damped scroller clamps short of the page's new bottom.
 
 ### CSS (`dist/styles.css`)
 
