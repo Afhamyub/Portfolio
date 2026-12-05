@@ -301,16 +301,16 @@ footer{border-top:var(--bw) solid var(--line);color:var(--muted)}
   .portrait-rails{opacity:.55}
   .title-secondary{margin-left:0}
   .section-number{padding:2px 8px;font-size:11px}
-  .journey-energy{left:40%;width:20%}
+  .journey-energy{left:38%;width:24%}
   .expertise-row,.timeline-item{padding:24px}
 }
 @media(max-width:580px){
   .portrait-rails{opacity:.4}
   .hero-bottom>p,.about-copy,.journey-intro p,.contact-main>p{font-size:16px}
   .expertise-row h3{font-size:28px}
-  .timeline{padding-left:80px}
+  .timeline{padding-left:108px}
   .timeline-item h3{font-size:22px}
-  .journey-energy{left:0;width:80px}
+  .journey-energy{left:0;width:108px}
   .social-links{gap:16px}
   .social-links a{padding:20px}
   .marquee-track{padding:18px 0}
