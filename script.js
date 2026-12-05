@@ -645,8 +645,9 @@ $('.portrait-card').addEventListener('pointerdown',event=>{
 function drawCharm() {
   const loopX = charm.x+charm.size*.5;
   // The charm hangs from the top of its own box, not from a point set by its
-  // width: the crochet charm is far taller than it is wide.
-  const loopY = charm.y+charm.height*.06;
+  // width: the crochet charm is far taller than it is wide. The page's chain
+  // meets it just inside its own keyring.
+  const loopY = charm.y+charm.height*.07;
   const dx = loopX-charm.anchorX;
   const dy = loopY-charm.anchorY;
   charmRig.style.setProperty('--anchor-x',charm.anchorX+'px');
@@ -661,8 +662,8 @@ function layoutCharm() {
   if (!portraitStage || !charmRig || !profileCharm) return;
   const rigRect = charmRig.getBoundingClientRect();
   const stageRect = portraitStage.getBoundingClientRect();
-  charm.size = profileCharm.offsetWidth || 96;
-  charm.height = profileCharm.offsetHeight || 176;
+  charm.size = profileCharm.offsetWidth || 80;
+  charm.height = profileCharm.offsetHeight || 198;
   charm.anchorX = stageRect.right-rigRect.left-(innerWidth<=580?36:innerWidth<=820?42:52);
   charm.anchorY = stageRect.top-rigRect.top+(innerWidth<=580?22:30);
   charm.restX = charm.anchorX-charm.size*.5+(innerWidth<=580?-10:14);
