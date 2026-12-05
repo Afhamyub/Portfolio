@@ -124,13 +124,16 @@ let smoothCurrent = scrollY;
 let smoothFrame = 0;
 let smoothLastTime = 0;
 let smoothRunning = false;
-// Where the page's chain meets the charm: the centre of the hole in the
-// keyring the artwork already has, measured off the asset and given as a
-// fraction of the charm's box. The box matches the asset's aspect ratio
-// exactly, so object-fit leaves no letterboxing to correct for. Keep these in
-// step with .profile-charm's transform-origin, which must pivot on the same
-// point or the charm swings away from the chain.
-const CHARM_LOOP_X = .46, CHARM_LOOP_Y = .115;
+// Where the page's chain meets the charm, as a fraction of its box. The charm
+// paints over the chain, so the chain's end is hidden wherever the artwork is
+// opaque — but the keyring's hole is transparent, and an end left inside it
+// hangs in mid-air. Measured off the asset: the ring's wire runs from 0.2% to
+// 1.8% down and its hole starts there, so the end goes just under the wire.
+// The box matches the asset's aspect ratio exactly, so object-fit leaves no
+// letterboxing to correct for. Keep these in step with .profile-charm's
+// transform-origin, which must pivot on the same point or the charm swings
+// away from the chain.
+const CHARM_LOOP_X = .464, CHARM_LOOP_Y = .010;
 const charm = {
   x:0,y:0,restX:0,restY:0,anchorX:0,anchorY:0,size:0,
   vx:0,vy:0,tilt:0,dragging:false,pointerId:null,
