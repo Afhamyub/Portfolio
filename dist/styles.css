@@ -359,6 +359,12 @@ a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 .contact-send{justify-content:center;width:100%;margin-top:4px}
 .form-status{margin:0;min-height:20px;color:var(--muted);font-size:13px}
 .form-status.is-bad{color:#b4341f}
+.form-status.is-good{color:#2a7a3f;font-weight:600}
+/* The honeypot: off-screen rather than display:none, so a screen reader's
+   own heuristics and a careless bot both still find a field worth filling,
+   while nobody who can see the form ever notices it. */
+.hp-field{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.contact-send:disabled{opacity:.6;cursor:not-allowed}
 .contact-link{padding:16px 24px;font:500 clamp(16px,1.8vw,20px)/1.2 var(--sans)}
 .social-links{gap:24px}
 .social-links a{padding:24px;font:700 16px var(--sans)}

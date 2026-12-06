@@ -831,16 +831,25 @@ $$('a,button,.portrait-card').forEach(item=>{
 });
 $('#year').textContent=new Date().getFullYear();
 
-/* The contact form. There is no server behind this page, so a valid message is
-   handed to the visitor's own mail app with everything already filled in; the
-   address stays visible beside the form for anyone who would rather copy it.
+/* The contact form. There is no server of our own behind this page, so a valid
+   message is POSTed straight to FormSubmit, which relays it to the mailbox
+   named in index.html's hidden fields — no account, no key visible in the
+   page beyond the address itself. The _honey field is a spam trap: a real
+   visitor never sees or fills it, so anything that does is dropped silently,
+   as if it had sent fine. If the request itself fails — offline, FormSubmit
+   down, or the very first submission ever (FormSubmit holds that one back and
+   emails a confirmation link to the mailbox instead of relaying it) — we fall
+   back to handing the visitor's own mail app the same message, so nothing is
+   ever silently lost.
    Validation is ours rather than the browser's (the form is novalidate) so the
    errors read in the page's own voice and sit in the layout instead of in a
    bubble that disappears. */
 const contactForm = $('#contact-form');
 if (contactForm) {
   const MAIL_TO = 'afhamayub.001@gmail.com';
+  const FORM_ENDPOINT = 'https://formsubmit.co/ajax/' + MAIL_TO;
   const status = $('.form-status', contactForm);
+  const sendButton = $('.contact-send', contactForm);
   const fields = ['name','email','message'].map(name=>({
     name,
     input: contactForm.elements[name],
@@ -875,6 +884,19 @@ if (contactForm) {
     field.input.addEventListener('blur',()=>{ if(field.input.value.trim()) setError(field, check(field)); });
   });
 
+  function mailtoFallback() {
+    const value = name => (contactForm.elements[name].value || '').trim();
+    const body = [
+      value('name') + ' <' + value('email') + '>',
+      value('phone') ? 'Phone: ' + value('phone') : '',
+      '',
+      value('message')
+    ].filter((line,i)=>line!=='' || i===2).join('\r\n');
+    location.href = 'mailto:' + MAIL_TO +
+      '?subject=' + encodeURIComponent('Portfolio — message from ' + value('name')) +
+      '&body=' + encodeURIComponent(body);
+  }
+
   contactForm.addEventListener('submit', event=>{
     event.preventDefault();
     let firstBad = null;
@@ -883,22 +905,52 @@ if (contactForm) {
       setError(field, message);
       if (message && !firstBad) firstBad = field;
     });
-    status.classList.toggle('is-bad', !!firstBad);
+    status.classList.remove('is-bad','is-good');
     if (firstBad) {
+      status.classList.add('is-bad');
       status.textContent = 'Check the fields marked above.';
       firstBad.input.focus();
       return;
     }
-    const value = name => (contactForm.elements[name].value || '').trim();
-    const body = [
-      value('name') + ' <' + value('email') + '>',
-      value('phone') ? 'Phone: ' + value('phone') : '',
-      '',
-      value('message')
-    ].filter((line,i)=>line!=='' || i===2).join('\r\n');
-    status.textContent = 'Opening your mail app… if nothing happens, write to ' + MAIL_TO + '.';
-    location.href = 'mailto:' + MAIL_TO +
-      '?subject=' + encodeURIComponent('Portfolio — message from ' + value('name')) +
-      '&body=' + encodeURIComponent(body);
+
+    /* A filled honeypot means a bot, not a visitor: pretend it went through
+       and do nothing — no request, no clue to whatever filled it in that it
+       was caught. */
+    const honey = contactForm.elements['_honey'];
+    if (honey && honey.value) {
+      status.classList.add('is-good');
+      status.textContent = 'Message sent — thank you! I’ll get back to you soon.';
+      contactForm.reset();
+      return;
+    }
+
+    sendButton.disabled = true;
+    status.textContent = 'Sending…';
+
+    /* A plain fetch has no deadline of its own — if the relay or the network
+       stalls rather than failing outright, nothing would ever run and the
+       button would stay ‘Sending…’ forever. Give it one. */
+    const deadline = new AbortController();
+    const timeout = setTimeout(() => deadline.abort(), 10000);
+
+    fetch(FORM_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: new FormData(contactForm),
+      signal: deadline.signal
+    }).then(response => {
+      clearTimeout(timeout);
+      if (!response.ok) throw new Error('FormSubmit responded ' + response.status);
+      status.classList.add('is-good');
+      status.textContent = 'Message sent — thank you! I’ll get back to you soon.';
+      contactForm.reset();
+    }).catch(() => {
+      clearTimeout(timeout);
+      status.classList.add('is-bad');
+      status.textContent = 'Couldn’t reach the mail relay — opening your mail app instead.';
+      mailtoFallback();
+    }).finally(() => {
+      sendButton.disabled = false;
+    });
   });
 }

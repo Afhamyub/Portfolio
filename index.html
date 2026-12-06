@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#f5f3ef" />
   <title>Afham Ayub — Code, games &amp; experiments</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2306080d'/%3E%3Cpath d='M15 45 29 17h7l13 28h-9l-2-6H26l-3 6Zm14-13h7l-3-9Z' fill='%23dfe3e9'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=contact-1" />
+  <link rel="stylesheet" href="styles.css?v=contact-2" />
   <link rel="preload" href="assets/fonts/baunk/Baunk.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="preload" href="assets/fonts/dm-sans/DMSans-latin.woff2" as="font" type="font/woff2" crossorigin />
   <script src="journey-energy.js?v=ribbon-2" defer></script>
-  <script src="script.js?v=contact-1" defer></script>
+  <script src="script.js?v=contact-2" defer></script>
   <script src="journey-text.js?v=journey-wipe-1" defer></script>
   <script src="nav-menu.js?v=nav-1" defer></script>
   <script src="footer-crew.js?v=crew-1" defer></script>
@@ -212,7 +212,7 @@
         <div class="contact-intro">
           <p class="contact-lead">Talk code, share an idea, or just get in touch.</p>
           <h3>Good things start<br/><em>with a conversation.</em></h3>
-          <p class="contact-note">Fill the form in and it opens in your mail app, ready to send — or write to me directly.</p>
+          <p class="contact-note">Fill the form in and it comes straight to my inbox — or write to me directly.</p>
           <dl class="contact-facts">
             <div><dt><i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M3 7 l9 6.5 L21 7"/></svg></i>Email</dt><dd><a class="chase" data-cursor="Email" href="mailto:afhamayub.001@gmail.com">afhamayub.001@gmail.com</a></dd></div>
             <div><dt><i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 21.5c4.5-5 7-8.3 7-11.5a7 7 0 1 0-14 0c0 3.2 2.5 6.5 7 11.5Z"/><circle cx="12" cy="10" r="2.6"/></svg></i>Location</dt><dd>Lahore, Pakistan</dd></div>
@@ -220,6 +220,12 @@
         </div>
         <form class="contact-form" id="contact-form" novalidate>
           <h4 class="sr-only">Send a message</h4>
+          <!-- FormSubmit config: posted straight to the mailbox, no server of our own.
+               _honey is a spam trap — real visitors never see or fill it. -->
+          <input type="hidden" name="_subject" value="Portfolio — new message" />
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_captcha" value="false" />
+          <label class="hp-field" aria-hidden="true" tabindex="-1">Leave this field empty<input type="text" name="_honey" tabindex="-1" autocomplete="off" /></label>
           <div class="field"><label for="cf-name">Name</label><input id="cf-name" name="name" type="text" autocomplete="name" required /><span class="field-error" id="cf-name-error" hidden></span></div>
           <div class="field"><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" inputmode="email" autocomplete="email" required /><span class="field-error" id="cf-email-error" hidden></span></div>
           <div class="field"><label for="cf-phone">Phone <span>optional</span></label><input id="cf-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" /></div>
