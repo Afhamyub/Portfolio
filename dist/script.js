@@ -830,3 +830,75 @@ $$('a,button,.portrait-card').forEach(item=>{
   item.addEventListener('pointerleave',()=>cursor.classList.remove('is-active'));
 });
 $('#year').textContent=new Date().getFullYear();
+
+/* The contact form. There is no server behind this page, so a valid message is
+   handed to the visitor's own mail app with everything already filled in; the
+   address stays visible beside the form for anyone who would rather copy it.
+   Validation is ours rather than the browser's (the form is novalidate) so the
+   errors read in the page's own voice and sit in the layout instead of in a
+   bubble that disappears. */
+const contactForm = $('#contact-form');
+if (contactForm) {
+  const MAIL_TO = 'afhamayub.001@gmail.com';
+  const status = $('.form-status', contactForm);
+  const fields = ['name','email','message'].map(name=>({
+    name,
+    input: contactForm.elements[name],
+    error: $('#cf-'+name+'-error', contactForm)
+  }));
+
+  function setError(field, message) {
+    const box = field.input.closest('.field');
+    box.classList.toggle('is-bad', !!message);
+    field.input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    if (message) {
+      field.error.textContent = message;
+      field.error.hidden = false;
+      field.input.setAttribute('aria-describedby', field.error.id);
+    } else {
+      field.error.hidden = true;
+      field.input.removeAttribute('aria-describedby');
+    }
+  }
+
+  function check(field) {
+    const value = field.input.value.trim();
+    if (!value) return field.name==='message' ? 'Write a line or two first.' : 'This one is needed.';
+    /* Deliberately loose: something, an @, something with a dot. Anything
+       stricter rejects addresses that are perfectly real. */
+    if (field.name==='email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'That address looks off.';
+    return '';
+  }
+
+  fields.forEach(field=>{
+    field.input.addEventListener('input',()=>{ if(field.input.closest('.field').classList.contains('is-bad')) setError(field, check(field)); });
+    field.input.addEventListener('blur',()=>{ if(field.input.value.trim()) setError(field, check(field)); });
+  });
+
+  contactForm.addEventListener('submit', event=>{
+    event.preventDefault();
+    let firstBad = null;
+    fields.forEach(field=>{
+      const message = check(field);
+      setError(field, message);
+      if (message && !firstBad) firstBad = field;
+    });
+    status.classList.toggle('is-bad', !!firstBad);
+    if (firstBad) {
+      status.textContent = 'Check the fields marked above.';
+      firstBad.input.focus();
+      return;
+    }
+    const value = name => (contactForm.elements[name].value || '').trim();
+    const body = [
+      value('name') + ' <' + value('email') + '>',
+      value('phone') ? 'Phone: ' + value('phone') : '',
+      '',
+      value('message')
+    ].filter((line,i)=>line!=='' || i===2).join('\r\n');
+    status.textContent = 'Opening your mail app… if nothing happens, write to ' + MAIL_TO + '.';
+    location.href = 'mailto:' + MAIL_TO +
+      '?subject=' + encodeURIComponent('Portfolio — message from ' + value('name')) +
+      '&body=' + encodeURIComponent(body);
+  });
+}
