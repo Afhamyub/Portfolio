@@ -4,14 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Afham Ayub — BS Computer Science student at FAST University, Lahore. Games, code, visual thinking, agentic AI, and automation." />
-  <meta name="theme-color" content="#06080d" />
+  <meta name="theme-color" content="#f5f3ef" />
   <title>Afham Ayub — Code, games &amp; experiments</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2306080d'/%3E%3Cpath d='M15 45 29 17h7l13 28h-9l-2-6H26l-3 6Zm14-13h7l-3-9Z' fill='%23dfe3e9'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=journey-wipe-1" />
+  <link rel="stylesheet" href="styles.css?v=contact-2" />
   <link rel="preload" href="assets/fonts/baunk/Baunk.ttf" as="font" type="font/ttf" crossorigin />
-  <script src="journey-energy.js?v=energy-3" defer></script>
-  <script src="script.js?v=energy-1" defer></script>
+  <link rel="preload" href="assets/fonts/dm-sans/DMSans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <script src="journey-energy.js?v=ribbon-2" defer></script>
+  <script src="script.js?v=contact-2" defer></script>
   <script src="journey-text.js?v=journey-wipe-1" defer></script>
+  <script src="nav-menu.js?v=nav-1" defer></script>
+  <script src="footer-crew.js?v=crew-1" defer></script>
   <noscript><style>.intro{display:none}</style></noscript>
 </head>
 <body>
@@ -33,12 +36,33 @@
 
   <header class="site-header">
     <a class="wordmark chase" href="#home" aria-label="Afham Ayub, back to home">AA<span>/01</span></a>
-    <nav class="desktop-nav" aria-label="Primary navigation">
-      <a class="chase" href="#about"><span>01</span>About</a>
-      <a class="chase" href="#expertise"><span>02</span>Interests</a>
-      <a class="chase" href="#work"><span>03</span>Work</a>
-      <a class="chase" href="#journey"><span>04</span>Journey</a>
-      <a class="chase" href="#contact"><span>05</span>Contact</a>
+    <nav class="nav-menu" aria-label="Primary navigation">
+      <ul class="nav-list">
+        <li class="nav-item" data-menu>
+          <button class="nav-trigger" type="button" aria-expanded="false" aria-controls="nav-about">About<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="nav-content" id="nav-about">
+            <ul class="nav-grid nav-grid-about">
+              <li class="nav-feature"><a class="nav-link" href="#about"><span>AA/01</span><strong>Afham Ayub</strong><p>Computer Science student at FAST, Lahore. Building games, tools and agentic AI experiments.</p></a></li>
+              <li><a class="nav-link" href="#about"><strong>Story</strong><p>How I learn: by making things.</p></a></li>
+              <li><a class="nav-link" href="#expertise"><strong>Interests</strong><p>Coding, agentic AI, automation and useful tools.</p></a></li>
+              <li><a class="nav-link" href="#journey"><strong>Journey</strong><p>University, projects and what I keep coming back to.</p></a></li>
+            </ul>
+          </div>
+        </li>
+        <li class="nav-item" data-menu>
+          <button class="nav-trigger" type="button" aria-expanded="false" aria-controls="nav-work">Work<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="nav-content" id="nav-work">
+            <ul class="nav-grid nav-grid-work">
+              <li><a class="nav-link" href="#work"><strong>Chess game</strong><p>Every move is a decision: rules, board state and valid movement.</p></a></li>
+              <li><a class="nav-link" href="#work"><strong>Candy Crush prototype</strong><p>A small study in patterns, feedback and chain reactions.</p></a></li>
+              <li><a class="nav-link" href="#work"><strong>All projects</strong><p>Both games in the scrolling gallery.</p></a></li>
+              <li><a class="nav-link" href="https://github.com/Afhamyub" target="_blank" rel="noopener noreferrer"><strong>GitHub <span aria-hidden="true">&#8599;</span></strong><p>Code and experiments, opens in a new tab.</p></a></li>
+            </ul>
+          </div>
+        </li>
+        <li class="nav-item"><a class="nav-trigger" href="#journey">Journey</a></li>
+        <li class="nav-item"><a class="nav-trigger" href="#contact">Contact</a></li>
+      </ul>
     </nav>
     <div class="header-actions">
       <div class="availability">BSCS <span>/</span> Semester 03</div>
@@ -112,8 +136,8 @@
               <div class="charm-rig">
                 <span class="charm-anchor" aria-hidden="true"></span>
                 <span class="charm-chain" aria-hidden="true"></span>
-                <button class="profile-charm" type="button" aria-label="Chrome star charm. Drag to move, or press Enter to swing." data-cursor="Drag">
-                  <img src="assets/chrome-star-charm-224.png" width="224" height="224" alt="" draggable="false" decoding="async" />
+                <button class="profile-charm" type="button" aria-label="Spider-Man crochet keyring. Drag to move, or press Enter to swing." data-cursor="Drag">
+                  <img src="assets/spiderman-charm-448.png" width="181" height="448" alt="" draggable="false" decoding="async" />
                 </button>
               </div>
             </div>
@@ -123,8 +147,8 @@
         <div class="portal-cover">
           <svg class="portal-svg" width="100%" height="100%" aria-hidden="true">
             <defs><mask id="about-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%" style="mask-type:luminance"><rect width="100%" height="100%" fill="white"/><g id="portal-glyph"><text id="portal-mask-text" fill="black" text-anchor="middle" dominant-baseline="alphabetic">ABOUT</text></g></mask></defs>
-            <rect width="100%" height="100%" fill="#06080d" mask="url(#about-mask)"/>
-            <text class="portal-title-outline" text-anchor="middle" dominant-baseline="alphabetic" fill="#e5e7eb" stroke="#e5e7eb" stroke-width=".3">ABOUT</text>
+            <rect width="100%" height="100%" fill="#f5f3ef" mask="url(#about-mask)"/>
+            <text class="portal-title-outline" text-anchor="middle" dominant-baseline="alphabetic" fill="#14161a" stroke="#14161a" stroke-width=".3">ABOUT</text>
           </svg>
           <p class="portal-caption eyebrow">A little closer <span>↓</span></p>
           <a class="portal-skip pill-link" href="#about-content">Skip to profile ↘</a>
@@ -132,7 +156,7 @@
       </div>
     </section>
 
-    <div class="interest-strip" aria-label="Current interests"><span>Coding</span><span>Agentic AI</span><span>Automations</span><span>Graphite logs</span></div>
+    <div class="interest-strip" aria-label="Current interests"><div class="marquee-track"><span>Coding</span><span>Agentic AI</span><span>Automations</span><span>Graphite logs</span><span aria-hidden="true">Coding</span><span aria-hidden="true">Agentic AI</span><span aria-hidden="true">Automations</span><span aria-hidden="true">Graphite logs</span></div><div class="marquee-track" aria-hidden="true"><span>Coding</span><span>Agentic AI</span><span>Automations</span><span>Graphite logs</span><span>Coding</span><span>Agentic AI</span><span>Automations</span><span>Graphite logs</span></div></div>
 
     <section class="section expertise" id="expertise">
       <div class="section-head reveal"><div class="section-number">02</div><h2>What draws me in.</h2><p>Interests / Practice</p></div>
@@ -173,10 +197,10 @@
       <div class="journey-intro reveal"><h3>Still learning.<br/><em>Always making.</em></h3><p>University, personal projects, and the things I keep coming back to.</p></div>
       <div class="timeline">
         <canvas class="journey-energy" aria-hidden="true"></canvas>
-        <article class="timeline-item reveal"><div class="timeline-year"><span>01 / Right now</span><strong>Study</strong></div><div><h3>FAST University</h3><p>Third semester of a BS in Computer Science. Building my foundations while finding the areas I want to explore further.</p><div class="tag-list"><span>BSCS</span><span>Semester 03</span></div></div></article>
-        <article class="timeline-item reveal"><div class="timeline-year"><span>02 / Built so far</span><strong>Play</strong></div><div><h3>Learning through games</h3><p>A chess game and a Candy Crush prototype. Two personal projects that let me put code into practice.</p><div class="tag-list"><span>Chess</span><span>Candy Crush</span></div></div></article>
-        <article class="timeline-item reveal"><div class="timeline-year"><span>03 / Offline process</span><strong>Trace</strong></div><div><h3>The notebook before the build</h3><p>Before an idea becomes a system, it often appears as a line, a margin note, or a shape only I can decode.</p><div class="tag-list"><span>Graphite log</span><span>Visual thinking</span></div></div></article>
-        <article class="timeline-item reveal"><div class="timeline-year"><span>04 / Looking ahead</span><strong>Explore</strong></div><div><h3>Tools that do more</h3><p>I’m interested in agentic AI, AI automations, and developing new, innovative tools. That’s where I want to keep experimenting.</p><div class="tag-list"><span>Agentic AI</span><span>Automation</span></div></div></article>
+        <article class="timeline-item reveal"><div class="timeline-year"><span>01 / Right now</span><strong>Study</strong></div><div><h3>FAST University</h3><p>Third semester of a BS in Computer Science. Building my foundations while finding the areas I want to explore further.</p><div class="tag-list"><span>BSCS</span><span>Semester 03</span></div></div><i class="timeline-node" aria-hidden="true"></i></article>
+        <article class="timeline-item reveal"><div class="timeline-year"><span>02 / Built so far</span><strong>Play</strong></div><div><h3>Learning through games</h3><p>A chess game and a Candy Crush prototype. Two personal projects that let me put code into practice.</p><div class="tag-list"><span>Chess</span><span>Candy Crush</span></div></div><i class="timeline-node" aria-hidden="true"></i></article>
+        <article class="timeline-item reveal"><div class="timeline-year"><span>03 / Offline process</span><strong>Trace</strong></div><div><h3>The notebook before the build</h3><p>Before an idea becomes a system, it often appears as a line, a margin note, or a shape only I can decode.</p><div class="tag-list"><span>Graphite log</span><span>Visual thinking</span></div></div><i class="timeline-node" aria-hidden="true"></i></article>
+        <article class="timeline-item reveal"><div class="timeline-year"><span>04 / Looking ahead</span><strong>Explore</strong></div><div><h3>Tools that do more</h3><p>I’m interested in agentic AI, AI automations, and developing new, innovative tools. That’s where I want to keep experimenting.</p><div class="tag-list"><span>Agentic AI</span><span>Automation</span></div></div><i class="timeline-node" aria-hidden="true"></i></article>
       </div>
     </section>
 
@@ -184,8 +208,34 @@
       <div class="contact-halftone" aria-hidden="true"></div>
       <canvas class="starfield starfield-contact" aria-hidden="true"></canvas>
       <div class="section-head reveal"><div class="section-number">05</div><h2>Say hello.</h2><p>Lahore, Pakistan</p></div>
-      <div class="contact-main reveal"><p>Talk code, share an idea, or just get in touch.</p><h3>Good things start<br/><em>with a conversation.</em></h3><a class="contact-link chase" data-cursor="Email" href="mailto:afhamayub.001@gmail.com">afhamayub.001@gmail.com <span aria-hidden="true">↗</span></a></div>
+      <div class="contact-panel reveal">
+        <div class="contact-intro">
+          <p class="contact-lead">Talk code, share an idea, or just get in touch.</p>
+          <h3>Good things start<br/><em>with a conversation.</em></h3>
+          <p class="contact-note">Fill the form in and it comes straight to my inbox — or write to me directly.</p>
+          <dl class="contact-facts">
+            <div><dt><i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M3 7 l9 6.5 L21 7"/></svg></i>Email</dt><dd><a class="chase" data-cursor="Email" href="mailto:afhamayub.001@gmail.com">afhamayub.001@gmail.com</a></dd></div>
+            <div><dt><i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 21.5c4.5-5 7-8.3 7-11.5a7 7 0 1 0-14 0c0 3.2 2.5 6.5 7 11.5Z"/><circle cx="12" cy="10" r="2.6"/></svg></i>Location</dt><dd>Lahore, Pakistan</dd></div>
+          </dl>
+        </div>
+        <form class="contact-form" id="contact-form" novalidate>
+          <h4 class="sr-only">Send a message</h4>
+          <!-- FormSubmit config: posted straight to the mailbox, no server of our own.
+               _honey is a spam trap — real visitors never see or fill it. -->
+          <input type="hidden" name="_subject" value="Portfolio — new message" />
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_captcha" value="false" />
+          <label class="hp-field" aria-hidden="true" tabindex="-1">Leave this field empty<input type="text" name="_honey" tabindex="-1" autocomplete="off" /></label>
+          <div class="field"><label for="cf-name">Name</label><input id="cf-name" name="name" type="text" autocomplete="name" required /><span class="field-error" id="cf-name-error" hidden></span></div>
+          <div class="field"><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" inputmode="email" autocomplete="email" required /><span class="field-error" id="cf-email-error" hidden></span></div>
+          <div class="field"><label for="cf-phone">Phone <span>optional</span></label><input id="cf-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" /></div>
+          <div class="field"><label for="cf-message">Message</label><textarea id="cf-message" name="message" rows="4" required></textarea><span class="field-error" id="cf-message-error" hidden></span></div>
+          <button class="contact-link contact-send chase" type="submit" data-cursor="Send">Send message <span aria-hidden="true">↗</span></button>
+          <p class="form-status" role="status"></p>
+        </form>
+      </div>
       <nav class="social-links" aria-label="Social profiles"><a href="https://github.com/Afhamyub" target="_blank" rel="noopener noreferrer"><span>GitHub</span><span>Afhamyub ↗</span></a><a href="https://www.linkedin.com/in/afham-ayub-75b183425" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><span>Afham Ayub ↗</span></a><a href="https://www.instagram.com/afhamyub/" target="_blank" rel="noopener noreferrer"><span>Instagram</span><span>@afhamyub ↗</span></a></nav>
+      <div class="crew-footer"><h2 class="sr-only">Afham</h2><div class="crew-world"><div class="crew-doodles" aria-hidden="true"></div><div class="crew-stage"><p class="crew-fallback" aria-hidden="true">AFHAM</p><svg class="crew-svg" aria-hidden="true"></svg><div class="crew-bubbles" aria-live="polite"></div></div></div></div>
       <footer><p>© <span id="year">2026</span> Afham Ayub</p><p>Student. Developer. Systems in progress.</p><a class="chase" href="#home">Back to top ↑</a></footer>
     </section>
   </main>

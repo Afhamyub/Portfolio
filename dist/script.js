@@ -124,6 +124,16 @@ let smoothCurrent = scrollY;
 let smoothFrame = 0;
 let smoothLastTime = 0;
 let smoothRunning = false;
+// Where the page's chain meets the charm, as a fraction of its box. The charm
+// paints over the chain, so the chain's end is hidden wherever the artwork is
+// opaque — but the keyring's hole is transparent, and an end left inside it
+// hangs in mid-air. Measured off the asset: the ring's wire runs from 0.2% to
+// 1.8% down and its hole starts there, so the end goes just under the wire.
+// The box matches the asset's aspect ratio exactly, so object-fit leaves no
+// letterboxing to correct for. Keep these in step with .profile-charm's
+// transform-origin, which must pivot on the same point or the charm swings
+// away from the chain.
+const CHARM_LOOP_X = .464, CHARM_LOOP_Y = .010;
 const charm = {
   x:0,y:0,restX:0,restY:0,anchorX:0,anchorY:0,size:0,
   vx:0,vy:0,tilt:0,dragging:false,pointerId:null,
@@ -271,7 +281,7 @@ function smoothScrollTick(time) {
   smoothRunning = true;
   const delta = Math.min(40,smoothLastTime ? time-smoothLastTime : 16.7);
   smoothLastTime = time;
-  const ease = 1-Math.exp(-delta/210);
+  const ease = 1-Math.exp(-delta/120);   // ~0.35s to settle: smooth without feeling late
   smoothCurrent = mix(smoothCurrent,smoothTarget,ease);
   if (Math.abs(smoothTarget-smoothCurrent) < .35) smoothCurrent = smoothTarget;
   window.scrollTo(0,smoothCurrent);
@@ -464,7 +474,10 @@ function render(time) {
     updateWorkUI(horizontal ? state.work : target.work);
     scenePainted=true;
   }
-  const journeyBounds=timeline.getBoundingClientRect();
+  // From cached geometry: reading layout here, after this frame's style writes,
+  // would force a synchronous layout on every frame.
+  const journeyTopInView=geometry.journeyTop-scrollPosition;
+  const journeyBounds={top:journeyTopInView,bottom:journeyTopInView+geometry.journeyHeight};
   const journeyActive=!reduced && journeyBounds.bottom>0 && journeyBounds.top<innerHeight;
   if(journeyActive || (reduced && sceneChanged)) journeyEnergy.draw(reduced?0:time,reduced?1:state.journey);
   const starsActive=drawVisibleStarfields(time);
@@ -490,6 +503,7 @@ addEventListener('wheel',event=>{
   const delta = clamp(input*unit,-150,150);
   if (!smoothRunning) smoothTarget = smoothCurrent = scrollY;
   setScrollTarget(smoothTarget+delta*.82);
+  scheduleWorkSnap(Math.sign(delta));
 },{passive:false});
 addEventListener('keydown',event=>{
   if (!canLockScroll() || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -505,6 +519,7 @@ addEventListener('keydown',event=>{
     event.preventDefault();
     if (!smoothRunning) smoothTarget = smoothCurrent = scrollY;
     setScrollTarget(smoothTarget+amounts[event.key]);
+    scheduleWorkSnap(Math.sign(amounts[event.key]));
   }
 });
 workWindow.addEventListener('scroll', requestRender, {passive:true});
@@ -557,6 +572,23 @@ function moveProject(direction) {
   const progress = index/(projectCards.length-1);
   if (horizontal) movePage(geometry.workTop+geometry.distance*progress,reduced?'instant':'smooth');
   else workWindow.scrollTo({left:progress*geometry.range,behavior:reduced?'instant':'smooth'});
+}
+// Inside the pinned gallery, a pause in wheel or key scrolling settles on the
+// nearest card in the direction of travel, so a card never rests half in view.
+let workSnapTimer=0, workSnapDirection=0;
+function scheduleWorkSnap(direction){
+  if (!horizontal || projectCards.length<2 || !direction) return;
+  workSnapDirection=direction;
+  clearTimeout(workSnapTimer);
+  workSnapTimer=setTimeout(snapWork,140);
+}
+function snapWork(){
+  const start=geometry.workTop, end=start+geometry.distance;
+  if (!horizontal || !canLockScroll() || smoothTarget<=start || smoothTarget>=end) return;
+  const steps=projectCards.length-1;
+  const position=(smoothTarget-start)/geometry.distance*steps;
+  const index=clamp(workSnapDirection>0?Math.ceil(position-.05):Math.floor(position+.05),0,steps);
+  setScrollTarget(start+geometry.distance*index/steps);
 }
 workPrev.addEventListener('click',()=>moveProject(-1));
 workNext.addEventListener('click',()=>moveProject(1));
@@ -621,8 +653,8 @@ $('.portrait-card').addEventListener('pointerdown',event=>{
 });
 
 function drawCharm() {
-  const loopX = charm.x+charm.size*.5;
-  const loopY = charm.y+charm.size*.105;
+  const loopX = charm.x+charm.size*CHARM_LOOP_X;
+  const loopY = charm.y+charm.height*CHARM_LOOP_Y;
   const dx = loopX-charm.anchorX;
   const dy = loopY-charm.anchorY;
   charmRig.style.setProperty('--anchor-x',charm.anchorX+'px');
@@ -637,10 +669,11 @@ function layoutCharm() {
   if (!portraitStage || !charmRig || !profileCharm) return;
   const rigRect = charmRig.getBoundingClientRect();
   const stageRect = portraitStage.getBoundingClientRect();
-  charm.size = profileCharm.offsetWidth || 116;
+  charm.size = profileCharm.offsetWidth || 80;
+  charm.height = profileCharm.offsetHeight || 198;
   charm.anchorX = stageRect.right-rigRect.left-(innerWidth<=580?36:innerWidth<=820?42:52);
   charm.anchorY = stageRect.top-rigRect.top+(innerWidth<=580?22:30);
-  charm.restX = charm.anchorX-charm.size*.5+(innerWidth<=580?-10:14);
+  charm.restX = charm.anchorX-charm.size*CHARM_LOOP_X+(innerWidth<=580?-10:14);
   charm.restY = charm.anchorY+(innerWidth<=580?52:68);
   if (!charm.dragging && !charm.frame) {
     charm.x = charm.restX;
@@ -797,3 +830,127 @@ $$('a,button,.portrait-card').forEach(item=>{
   item.addEventListener('pointerleave',()=>cursor.classList.remove('is-active'));
 });
 $('#year').textContent=new Date().getFullYear();
+
+/* The contact form. There is no server of our own behind this page, so a valid
+   message is POSTed straight to FormSubmit, which relays it to the mailbox
+   named in index.html's hidden fields — no account, no key visible in the
+   page beyond the address itself. The _honey field is a spam trap: a real
+   visitor never sees or fills it, so anything that does is dropped silently,
+   as if it had sent fine. If the request itself fails — offline, FormSubmit
+   down, or the very first submission ever (FormSubmit holds that one back and
+   emails a confirmation link to the mailbox instead of relaying it) — we fall
+   back to handing the visitor's own mail app the same message, so nothing is
+   ever silently lost.
+   Validation is ours rather than the browser's (the form is novalidate) so the
+   errors read in the page's own voice and sit in the layout instead of in a
+   bubble that disappears. */
+const contactForm = $('#contact-form');
+if (contactForm) {
+  const MAIL_TO = 'afhamayub.001@gmail.com';
+  const FORM_ENDPOINT = 'https://formsubmit.co/ajax/' + MAIL_TO;
+  const status = $('.form-status', contactForm);
+  const sendButton = $('.contact-send', contactForm);
+  const fields = ['name','email','message'].map(name=>({
+    name,
+    input: contactForm.elements[name],
+    error: $('#cf-'+name+'-error', contactForm)
+  }));
+
+  function setError(field, message) {
+    const box = field.input.closest('.field');
+    box.classList.toggle('is-bad', !!message);
+    field.input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    if (message) {
+      field.error.textContent = message;
+      field.error.hidden = false;
+      field.input.setAttribute('aria-describedby', field.error.id);
+    } else {
+      field.error.hidden = true;
+      field.input.removeAttribute('aria-describedby');
+    }
+  }
+
+  function check(field) {
+    const value = field.input.value.trim();
+    if (!value) return field.name==='message' ? 'Write a line or two first.' : 'This one is needed.';
+    /* Deliberately loose: something, an @, something with a dot. Anything
+       stricter rejects addresses that are perfectly real. */
+    if (field.name==='email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'That address looks off.';
+    return '';
+  }
+
+  fields.forEach(field=>{
+    field.input.addEventListener('input',()=>{ if(field.input.closest('.field').classList.contains('is-bad')) setError(field, check(field)); });
+    field.input.addEventListener('blur',()=>{ if(field.input.value.trim()) setError(field, check(field)); });
+  });
+
+  function mailtoFallback() {
+    const value = name => (contactForm.elements[name].value || '').trim();
+    const body = [
+      value('name') + ' <' + value('email') + '>',
+      value('phone') ? 'Phone: ' + value('phone') : '',
+      '',
+      value('message')
+    ].filter((line,i)=>line!=='' || i===2).join('\r\n');
+    location.href = 'mailto:' + MAIL_TO +
+      '?subject=' + encodeURIComponent('Portfolio — message from ' + value('name')) +
+      '&body=' + encodeURIComponent(body);
+  }
+
+  contactForm.addEventListener('submit', event=>{
+    event.preventDefault();
+    let firstBad = null;
+    fields.forEach(field=>{
+      const message = check(field);
+      setError(field, message);
+      if (message && !firstBad) firstBad = field;
+    });
+    status.classList.remove('is-bad','is-good');
+    if (firstBad) {
+      status.classList.add('is-bad');
+      status.textContent = 'Check the fields marked above.';
+      firstBad.input.focus();
+      return;
+    }
+
+    /* A filled honeypot means a bot, not a visitor: pretend it went through
+       and do nothing — no request, no clue to whatever filled it in that it
+       was caught. */
+    const honey = contactForm.elements['_honey'];
+    if (honey && honey.value) {
+      status.classList.add('is-good');
+      status.textContent = 'Message sent — thank you! I’ll get back to you soon.';
+      contactForm.reset();
+      return;
+    }
+
+    sendButton.disabled = true;
+    status.textContent = 'Sending…';
+
+    /* A plain fetch has no deadline of its own — if the relay or the network
+       stalls rather than failing outright, nothing would ever run and the
+       button would stay ‘Sending…’ forever. Give it one. */
+    const deadline = new AbortController();
+    const timeout = setTimeout(() => deadline.abort(), 10000);
+
+    fetch(FORM_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json' },
+      body: new FormData(contactForm),
+      signal: deadline.signal
+    }).then(response => {
+      clearTimeout(timeout);
+      if (!response.ok) throw new Error('FormSubmit responded ' + response.status);
+      status.classList.add('is-good');
+      status.textContent = 'Message sent — thank you! I’ll get back to you soon.';
+      contactForm.reset();
+    }).catch(() => {
+      clearTimeout(timeout);
+      status.classList.add('is-bad');
+      status.textContent = 'Couldn’t reach the mail relay — opening your mail app instead.';
+      mailtoFallback();
+    }).finally(() => {
+      sendButton.disabled = false;
+    });
+  });
+}
