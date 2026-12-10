@@ -296,6 +296,7 @@ function movePage(top, behavior = reduced ? 'instant' : 'smooth') {
   pageScrollFrame=requestAnimationFrame(tick);
 }
 const finePointer=matchMedia('(pointer:fine)');
+const wheelScale=.55;
 function smoothWheel(time) {
   if (wheelTime && Math.abs(scrollY-wheelLastPosition)>2) {stopWheelScroll();return}
   const delta=Math.min(50,wheelTime ? time-wheelTime : 16.7);
@@ -308,15 +309,21 @@ function smoothWheel(time) {
 }
 addEventListener('wheel',event=>{
   if (reduced || !finePointer.matches || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
-      event.deltaMode!==0 || Math.abs(event.deltaY)<80 || Math.abs(event.deltaX)>Math.abs(event.deltaY) ||
+      event.deltaMode!==0 || Math.abs(event.deltaY)<1 || Math.abs(event.deltaX)>Math.abs(event.deltaY) ||
       event.target.closest('.menu-panel,textarea,select') ||
       (!horizontal && event.target.closest('.work-window'))) {stopWheelScroll();return}
   const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);
   if ((scrollY<=0 && event.deltaY<0) || (scrollY>=max && event.deltaY>0)) {stopWheelScroll();return}
   event.preventDefault();
   stopPageScroll();
+  if (Math.abs(event.deltaY)<80) {
+    stopWheelScroll();
+    window.scrollTo({top:Math.max(0,Math.min(max,scrollY+event.deltaY*wheelScale)),behavior:'instant'});
+    return;
+  }
   if (!wheelFrame) wheelTarget=scrollY;
-  wheelTarget=Math.max(0,Math.min(max,Math.max(scrollY-innerHeight,Math.min(scrollY+innerHeight,wheelTarget+event.deltaY))));
+  const wheelStep=event.deltaY*wheelScale;
+  wheelTarget=Math.max(0,Math.min(max,Math.max(scrollY-innerHeight,Math.min(scrollY+innerHeight,wheelTarget+wheelStep))));
   if (!wheelFrame) wheelFrame=requestAnimationFrame(smoothWheel);
 },{passive:false});
 for (const event of ['touchstart','pointerdown'])
@@ -336,7 +343,7 @@ function measure() {
   hero.style.setProperty('--hero-height', heroStage.offsetHeight + 'px');
   hero.style.setProperty('--hero-pin-top', Math.min(0,height-heroStage.offsetHeight) + 'px');
   journeyEnergy.resize();
-  const travel = reduced ? 0 : height * (viewport <= 580 ? .4 : .55);
+  const travel = reduced ? 0 : height * .9;
   about.style.setProperty('--about-height', aboutContent.offsetHeight + 'px');
   about.style.setProperty('--portal-travel', travel + 'px');
   // Short desktop windows scroll the heading away before pinning the cards.
@@ -445,7 +452,7 @@ function render(time) {
       railB.style.transform = 'translate3d(0,' + mix(-25,-geometry.railBRange,state.hero) + 'px,0)';
       heroCopy.style.transform = 'translate3d(0,' + (-state.hero*38) + 'px,0)';
       const p = state.portal;
-      const t = smoothstep(clamp((p-.04)/.87));
+      const t = smoothstep(clamp((p-.04)/.77));
       // A bounded zoom avoids oversized glyph textures on mobile GPUs.
       // The final dissolve completes the opening into normal document flow.
       const scale = Math.exp(t*Math.log(22));
@@ -462,15 +469,15 @@ function render(time) {
       portalCaption.style.opacity = captionOpacity;
       portalSkip.style.opacity = captionOpacity;
       portalSkip.tabIndex = p < .18 ? 0 : -1;
-      portalCover.style.opacity = String(1-smoothstep(clamp((p-.44)/.36)));
-      portalCover.classList.toggle('is-finished',p>=.82);
-      aboutContent.inert = p < .82;
+      portalCover.style.opacity = String(1-smoothstep(clamp((p-.65)/.25)));
+      portalCover.classList.toggle('is-finished',p>=.9);
+      aboutContent.inert = p < .9;
     } else {
       aboutContent.inert = false;
       aboutContent.style.opacity = '1';
       heroCopy.style.transform = '';
     }
-    const magicProgress=reduced?1:smoothstep(clamp((state.portal-.56)/.32));
+    const magicProgress=reduced?1:smoothstep(clamp((state.portal-.56)/.33));
     const wordRange=1/Math.max(1,magicInks.length);
     magicInks.forEach((ink,index)=>{
       const progress=smoothstep(clamp((magicProgress-index*wordRange)/wordRange));
