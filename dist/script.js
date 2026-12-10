@@ -113,7 +113,7 @@ const starfields = [
 const header = $('.site-header');
 const progressBar = $('.scroll-progress');
 let geometry = {};
-let frame = 0, lastTime = 0, resizeFrame = 0, starTimer = 0;
+let frame = 0, resizeFrame = 0, animationTimer = 0;
 let lastScrollPosition = -1, scenePainted = false;
 let state = {hero:0, portal:0, work:0, journey:0};
 let lastCounter = -1;
@@ -147,6 +147,8 @@ function sizeStarfields() {
   const ink=getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
   for (const field of starfields) {
     if (!field.context) continue;
+    field.enabled=getComputedStyle(field.canvas).display!=='none';
+    if (!field.enabled) {field.visible=false;continue}
     const bounds=field.section.getBoundingClientRect();
     const width=Math.max(1,bounds.width), height=Math.max(1,bounds.height);
     const ratio=Math.min(devicePixelRatio||1,2);
@@ -225,7 +227,7 @@ function drawStarfield(field,time) {
 function drawVisibleStarfields(time) {
   let animated=false;
   for (const field of starfields) {
-    if (!field.visible || !field.context) continue;
+    if (!field.enabled || !field.visible || !field.context) continue;
     if (reduced || time-field.lastDraw>=50) {
       drawStarfield(field,time);
       field.lastDraw=time;
@@ -237,7 +239,7 @@ function drawVisibleStarfields(time) {
 const starfieldObserver=new IntersectionObserver(entries=>{
   for(const entry of entries) {
     const field=starfields.find(item=>item.section===entry.target);
-    field.visible=entry.isIntersecting;
+    field.visible=entry.isIntersecting && field.enabled;
   }
   requestRender();
 },{threshold:0});
@@ -261,7 +263,8 @@ for(const field of starfields) {
 }
 
 function movePage(top, behavior = reduced ? 'instant' : 'smooth') {
-  window.scrollTo({top,behavior});
+  const mode=behavior==='smooth' && Math.abs(top-scrollY)>innerHeight*2 ? 'instant' : behavior;
+  window.scrollTo({top,behavior:mode});
 }
 
 function measure() {
@@ -347,11 +350,11 @@ function targets() {
   };
 }
 function requestRender() {
-  if (starTimer) {clearTimeout(starTimer);starTimer=0}
+  if (animationTimer) {clearTimeout(animationTimer);animationTimer=0}
   if (!frame && !document.hidden) frame = requestAnimationFrame(render);
 }
-function scheduleStarRender() {
-  if (!starTimer && !document.hidden) starTimer=setTimeout(()=>{starTimer=0;requestRender()},50);
+function scheduleAnimatedRender(delay) {
+  if (!animationTimer && !document.hidden) animationTimer=setTimeout(()=>{animationTimer=0;requestRender()},delay);
 }
 function updateWorkUI(progress) {
   const index = Math.round(progress*(projectCards.length-1));
@@ -365,21 +368,14 @@ function updateWorkUI(progress) {
 }
 function render(time) {
   frame = 0;
-  const delta = Math.min(64, lastTime ? time-lastTime : 16.7);
-  lastTime = time;
-  const ease = 1 - Math.exp(-delta/75);
   const target = targets();
   const scrollPosition=scrollY;
   let sceneChanged=!scenePainted || scrollPosition!==lastScrollPosition;
   lastScrollPosition=scrollPosition;
-  let unsettled = false;
   for (const key of Object.keys(state)) {
-    // Pin boundaries must meet native document flow exactly.
-    const previous=state[key];
-    state[key] = reduced || target[key]===0 || target[key]===1
-      ? target[key] : mix(state[key],target[key],ease);
-    if (Math.abs(state[key]-previous)>.00001) sceneChanged=true;
-    if (Math.abs(state[key]-target[key])>.0001) unsettled = true;
+    // Scroll-linked layers must meet the native document at the same position.
+    if (state[key]!==target[key]) sceneChanged=true;
+    state[key]=target[key];
   }
   if (sceneChanged) {
     progressBar.style.transform = 'scaleX(' + clamp(scrollPosition/geometry.maxScroll) + ')';
@@ -432,8 +428,8 @@ function render(time) {
   const journeyActive=!reduced && journeyBounds.bottom>0 && journeyBounds.top<innerHeight;
   if(journeyActive || (reduced && sceneChanged)) journeyEnergy.draw(reduced?0:time,reduced?1:state.journey);
   const starsActive=drawVisibleStarfields(time);
-  if (unsettled || journeyActive) requestRender();
-  else if (starsActive) scheduleStarRender();
+  if (journeyActive) scheduleAnimatedRender(16);
+  else if (starsActive) scheduleAnimatedRender(50);
 }
 
 addEventListener('scroll',requestRender,{passive:true});
@@ -452,7 +448,7 @@ motionPreference.addEventListener('change',event => {
   if (reduced) stopCharm();
   measure();
 });
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastTime=0;requestRender()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestRender()});
 measure();
 
 function navigateHash(hash, behavior = reduced ? 'instant' : 'smooth') {
