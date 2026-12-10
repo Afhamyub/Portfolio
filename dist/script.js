@@ -74,6 +74,8 @@ const portalCaption = $('.portal-caption');
 const portalSkip = $('.portal-skip');
 aboutContent.id = 'about-content';
 const work = $('.work');
+const workPixels = $('.work-pixels');
+const workPixelContext = workPixels.getContext('2d');
 const workWindow = $('.work-window');
 const workTrack = $('.project-list');
 const workCounter = $('.work-counter');
@@ -264,6 +266,62 @@ function movePage(top, behavior = reduced ? 'instant' : 'smooth') {
   window.scrollTo({top,behavior});
 }
 
+// A short pixel field bridges the photographic hero and the playable board.
+// It paints only while the boundary crosses the viewport; scroll stays native.
+let workPixelSize = {width:0,height:0,step:16,ink:'#14161a',accent:'#2846b8'};
+function sizeWorkPixels() {
+  if (!workPixelContext) return;
+  const width = workPixels.clientWidth, height = workPixels.clientHeight;
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  workPixels.width = Math.round(width*ratio);
+  workPixels.height = Math.round(height*ratio);
+  workPixelContext.setTransform(ratio,0,0,ratio,0,0);
+  const css = getComputedStyle(document.documentElement);
+  workPixelSize = {width,height,step:width<=580?12:16,
+    ink:css.getPropertyValue('--paper').trim(),accent:css.getPropertyValue('--main').trim()};
+}
+function pixelNoise(x,y) {
+  let n = Math.imul(x+53,73856093)^Math.imul(y+17,19349663);
+  n = Math.imul(n^(n>>>13),1274126177);
+  return ((n^(n>>>16))>>>0)/4294967296;
+}
+function drawWorkPixels(scrollPosition) {
+  if (!workPixelContext || !workPixelSize.width || reduced) return;
+  const {width,height,step,ink,accent}=workPixelSize;
+  const ctx=workPixelContext;
+  ctx.clearRect(0,0,width,height);
+  const boundary=geometry.workSectionTop-scrollPosition;
+  const progress=clamp((geometry.height*.84-boundary)/(geometry.height*.5));
+  if (progress<=0 || progress>=1) return;
+  const energy=Math.pow(Math.sin(Math.PI*progress),1.4);
+  const rows=Math.ceil(height/step),cols=Math.ceil(width/step);
+  for(let row=0;row<rows;row++) for(let col=0;col<cols;col++) {
+    const noise=pixelNoise(col,row);
+    if(noise<.82) continue;
+    const stagger=pixelNoise(col+41,row+9);
+    const appear=smoothstep(clamp((progress-stagger*.3)/.28));
+    const vanish=1-smoothstep(clamp((progress-.58-stagger*.16)/.26));
+    const vertical=1-Math.abs((row+.5)*step/height-.5)*1.15;
+    const alpha=energy*appear*vanish*vertical*(.14+.42*noise);
+    if(alpha<.015) continue;
+    ctx.globalAlpha=alpha;
+    ctx.fillStyle=noise>.965?accent:ink;
+    const size=step*(noise>.94?.55:.32);
+    ctx.fillRect(col*step+(step-size)*.5,row*step+(step-size)*.5,size,size);
+  }
+  const square=width<=580?10:13;
+  const board=square*8;
+  const left=Math.round((width-board)/2),top=Math.round((height-board)/2);
+  for(let row=0;row<8;row++) for(let col=0;col<8;col++) {
+    const stagger=(row+col)/20;
+    const alpha=energy*smoothstep(clamp((progress-stagger*.22)/.3));
+    ctx.globalAlpha=alpha*((row+col)%2===0?.8:.18);
+    ctx.fillStyle=(row===4&&col===3)||(row===2&&col===2)||(row===2&&col===4)?accent:ink;
+    ctx.fillRect(left+col*square,top+row*square,square-2,square-2);
+  }
+  ctx.globalAlpha=1;
+}
+
 function measure() {
   resizeFrame = 0;
   scenePainted = false;
@@ -273,6 +331,7 @@ function measure() {
   hero.style.setProperty('--hero-height', heroStage.offsetHeight + 'px');
   hero.style.setProperty('--hero-pin-top', Math.min(0,height-heroStage.offsetHeight) + 'px');
   journeyEnergy.resize();
+  sizeWorkPixels();
   const travel = reduced ? 0 : height * (viewport <= 580 ? .4 : .55);
   about.style.setProperty('--about-height', aboutContent.offsetHeight + 'px');
   about.style.setProperty('--portal-travel', travel + 'px');
@@ -323,7 +382,7 @@ function measure() {
     heroTop:absoluteTop(hero), heroRange:Math.max(1,hero.offsetHeight-height),
     railARange:Math.max(0,railA.offsetHeight-height+90),
     railBRange:Math.max(0,railB.offsetHeight-height+90),
-    aboutTop:absoluteTop(about), workTop:absoluteTop(work)-pinTop, range, distance,
+    aboutTop:absoluteTop(about), workSectionTop:absoluteTop(work), workTop:absoluteTop(work)-pinTop, range, distance,
     journeyTop:absoluteTop(timeline), journeyHeight:timeline.offsetHeight,
     maxScroll:Math.max(1,document.documentElement.scrollHeight-height)
   };
@@ -382,6 +441,7 @@ function render(time) {
     if (Math.abs(state[key]-target[key])>.0001) unsettled = true;
   }
   if (sceneChanged) {
+    drawWorkPixels(scrollPosition);
     progressBar.style.transform = 'scaleX(' + clamp(scrollPosition/geometry.maxScroll) + ')';
     header.classList.toggle('scrolled',scrollPosition>32);
     if (!reduced) {
