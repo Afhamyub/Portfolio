@@ -82,6 +82,7 @@ const workPrev = $('.work-prev');
 const workNext = $('.work-next');
 const projectCards = $$('.project-card');
 const timeline = $('.timeline');
+const timelineNodes = $$('.timeline-node');
 const journeyCanvas = $('.journey-energy');
 const journeyEnergy = window.createJourneyEnergy(journeyCanvas);
 const portraitStage = $('.portrait-stage');
@@ -118,12 +119,6 @@ let state = {hero:0, portal:0, work:0, journey:0};
 let lastCounter = -1;
 let horizontal = false;
 let dragging = null;
-const finePointer = matchMedia('(pointer:fine)');
-let smoothTarget = scrollY;
-let smoothCurrent = scrollY;
-let smoothFrame = 0;
-let smoothLastTime = 0;
-let smoothRunning = false;
 // Where the page's chain meets the charm, as a fraction of its box. The charm
 // paints over the chain, so the chain's end is hidden wherever the artwork is
 // opaque — but the keyring's hole is transparent, and an end left inside it
@@ -133,7 +128,7 @@ let smoothRunning = false;
 // letterboxing to correct for. Keep these in step with .profile-charm's
 // transform-origin, which must pivot on the same point or the charm swings
 // away from the chain.
-const CHARM_LOOP_X = .464, CHARM_LOOP_Y = .010;
+const CHARM_LOOP_X = .5, CHARM_LOOP_Y = .010;
 const charm = {
   x:0,y:0,restX:0,restY:0,anchorX:0,anchorY:0,size:0,
   vx:0,vy:0,tilt:0,dragging:false,pointerId:null,
@@ -265,50 +260,8 @@ for(const field of starfields) {
   });
 }
 
-function canLockScroll() {
-  return !reduced && finePointer.matches && innerWidth > 820;
-}
-function stopSmoothScroll(sync = true) {
-  cancelAnimationFrame(smoothFrame);
-  smoothFrame = 0;
-  smoothRunning = false;
-  smoothLastTime = 0;
-  if (sync) smoothTarget = smoothCurrent = scrollY;
-  document.documentElement.classList.toggle('smooth-scroll-active',canLockScroll());
-}
-function smoothScrollTick(time) {
-  smoothFrame = 0;
-  smoothRunning = true;
-  const delta = Math.min(40,smoothLastTime ? time-smoothLastTime : 16.7);
-  smoothLastTime = time;
-  const ease = 1-Math.exp(-delta/120);   // ~0.35s to settle: smooth without feeling late
-  smoothCurrent = mix(smoothCurrent,smoothTarget,ease);
-  if (Math.abs(smoothTarget-smoothCurrent) < .35) smoothCurrent = smoothTarget;
-  window.scrollTo(0,smoothCurrent);
-  requestRender();
-  if (smoothCurrent !== smoothTarget) smoothFrame = requestAnimationFrame(smoothScrollTick);
-  else { smoothRunning = false; smoothLastTime = 0; }
-}
-function setScrollTarget(top, immediate = false) {
-  const maximum = geometry.maxScroll || Math.max(0,document.documentElement.scrollHeight-innerHeight);
-  smoothTarget = clamp(top,0,maximum);
-  if (immediate || !canLockScroll()) {
-    cancelAnimationFrame(smoothFrame);
-    smoothFrame = 0;
-    smoothRunning = false;
-    smoothCurrent = smoothTarget;
-    window.scrollTo(0,smoothCurrent);
-    return;
-  }
-  if (!smoothRunning) smoothCurrent = scrollY;
-  if (!smoothFrame) smoothFrame = requestAnimationFrame(smoothScrollTick);
-}
 function movePage(top, behavior = reduced ? 'instant' : 'smooth') {
-  if (canLockScroll() && behavior !== 'instant') setScrollTarget(top);
-  else {
-    stopSmoothScroll(false);
-    window.scrollTo({top,behavior});
-  }
+  window.scrollTo({top,behavior});
 }
 
 function measure() {
@@ -320,7 +273,7 @@ function measure() {
   hero.style.setProperty('--hero-height', heroStage.offsetHeight + 'px');
   hero.style.setProperty('--hero-pin-top', Math.min(0,height-heroStage.offsetHeight) + 'px');
   journeyEnergy.resize();
-  const travel = reduced ? 0 : height * (viewport <= 580 ? .95 : 1.2);
+  const travel = reduced ? 0 : height * (viewport <= 580 ? .4 : .55);
   about.style.setProperty('--about-height', aboutContent.offsetHeight + 'px');
   about.style.setProperty('--portal-travel', travel + 'px');
   // Short desktop windows scroll the heading away before pinning the cards.
@@ -332,7 +285,7 @@ function measure() {
   work.style.setProperty('--work-pin-height', pinHeight + 'px');
   work.style.setProperty('--work-pin-top', pinTop + 'px');
   const range = Math.max(0, workTrack.scrollWidth - workWindow.clientWidth);
-  const distance = Math.max(range, height);
+  const distance = Math.max(range, height*.55);
   work.style.setProperty('--work-distance', distance + 'px');
   if (!horizontal) workTrack.style.transform = '';
   if (horizontal) workWindow.scrollLeft = 0;
@@ -375,9 +328,6 @@ function measure() {
     maxScroll:Math.max(1,document.documentElement.scrollHeight-height)
   };
   sizeStarfields();
-  smoothTarget = clamp(smoothTarget,0,geometry.maxScroll);
-  smoothCurrent = clamp(smoothCurrent,0,geometry.maxScroll);
-  document.documentElement.classList.toggle('smooth-scroll-active',canLockScroll());
   layoutCharm();
   state = targets();
   if (!reduced) {
@@ -472,6 +422,7 @@ function render(time) {
     });
     if (horizontal) workTrack.style.transform = 'translate3d(' + (-state.work*geometry.range) + 'px,0,0)';
     updateWorkUI(horizontal ? state.work : target.work);
+    timelineNodes.forEach((node,index)=>node.classList.toggle('is-lit',reduced || state.journey >= (index+.45)/timelineNodes.length));
     scenePainted=true;
   }
   // From cached geometry: reading layout here, after this frame's style writes,
@@ -485,43 +436,7 @@ function render(time) {
   else if (starsActive) scheduleStarRender();
 }
 
-addEventListener('scroll',()=>{
-  if (!smoothRunning) smoothTarget = smoothCurrent = scrollY;
-  requestRender();
-},{passive:true});
-addEventListener('wheel',event=>{
-  if (event.ctrlKey || event.metaKey || body.classList.contains('intro-active') || body.classList.contains('menu-open')) return;
-  const unit = event.deltaMode===1 ? 18 : event.deltaMode===2 ? innerHeight : 1;
-  const overGallery = workWindow.contains(event.target);
-  // Never swallow a horizontal trackpad gesture in the native gallery.
-  if (!horizontal && overGallery && (event.shiftKey || Math.abs(event.deltaX)>Math.abs(event.deltaY))) {
-    return;
-  }
-  if (!canLockScroll()) return;
-  event.preventDefault();
-  const input=horizontal && overGallery && Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:event.deltaY;
-  const delta = clamp(input*unit,-150,150);
-  if (!smoothRunning) smoothTarget = smoothCurrent = scrollY;
-  setScrollTarget(smoothTarget+delta*.82);
-  scheduleWorkSnap(Math.sign(delta));
-},{passive:false});
-addEventListener('keydown',event=>{
-  if (!canLockScroll() || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (body.classList.contains('intro-active') || body.classList.contains('menu-open')) return;
-  const editable = event.target.closest?.('input,textarea,select,button,[contenteditable="true"]');
-  if (editable) return;
-  const page = innerHeight*.78;
-  const amounts = {ArrowDown:115,ArrowUp:-115,PageDown:page,PageUp:-page,' ':event.shiftKey?-page:page};
-  if (event.key==='Home' || event.key==='End') {
-    event.preventDefault();
-    setScrollTarget(event.key==='Home'?0:geometry.maxScroll);
-  } else if (event.key in amounts) {
-    event.preventDefault();
-    if (!smoothRunning) smoothTarget = smoothCurrent = scrollY;
-    setScrollTarget(smoothTarget+amounts[event.key]);
-    scheduleWorkSnap(Math.sign(amounts[event.key]));
-  }
-});
+addEventListener('scroll',requestRender,{passive:true});
 workWindow.addEventListener('scroll', requestRender, {passive:true});
 function scheduleMeasure() {
   if (!resizeFrame) resizeFrame = requestAnimationFrame(measure);
@@ -534,11 +449,9 @@ motionPreference.addEventListener('change',event => {
   reduced = event.matches;
   body.classList.toggle('motion-enabled',!reduced);
   if (reduced) finishIntro();
-  stopSmoothScroll();
   if (reduced) stopCharm();
   measure();
 });
-finePointer.addEventListener('change',()=>{stopSmoothScroll();measure()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastTime=0;requestRender()}});
 measure();
 
@@ -573,23 +486,6 @@ function moveProject(direction) {
   if (horizontal) movePage(geometry.workTop+geometry.distance*progress,reduced?'instant':'smooth');
   else workWindow.scrollTo({left:progress*geometry.range,behavior:reduced?'instant':'smooth'});
 }
-// Inside the pinned gallery, a pause in wheel or key scrolling settles on the
-// nearest card in the direction of travel, so a card never rests half in view.
-let workSnapTimer=0, workSnapDirection=0;
-function scheduleWorkSnap(direction){
-  if (!horizontal || projectCards.length<2 || !direction) return;
-  workSnapDirection=direction;
-  clearTimeout(workSnapTimer);
-  workSnapTimer=setTimeout(snapWork,140);
-}
-function snapWork(){
-  const start=geometry.workTop, end=start+geometry.distance;
-  if (!horizontal || !canLockScroll() || smoothTarget<=start || smoothTarget>=end) return;
-  const steps=projectCards.length-1;
-  const position=(smoothTarget-start)/geometry.distance*steps;
-  const index=clamp(workSnapDirection>0?Math.ceil(position-.05):Math.floor(position+.05),0,steps);
-  setScrollTarget(start+geometry.distance*index/steps);
-}
 workPrev.addEventListener('click',()=>moveProject(-1));
 workNext.addEventListener('click',()=>moveProject(1));
 workWindow.addEventListener('keydown',event=>{
@@ -608,7 +504,7 @@ workWindow.addEventListener('pointerdown',event=>{
 workWindow.addEventListener('pointermove',event=>{
   if(!dragging)return;
   const offset=(dragging.x-event.clientX)*geometry.distance/Math.max(1,geometry.range);
-  setScrollTarget(clamp(dragging.scroll+offset,geometry.workTop,geometry.workTop+geometry.distance),true);
+  window.scrollTo(0,clamp(dragging.scroll+offset,geometry.workTop,geometry.workTop+geometry.distance));
 });
 function releaseDrag(){dragging=null;workWindow.classList.remove('is-dragging')}
 workWindow.addEventListener('pointerup',releaseDrag);
@@ -628,7 +524,6 @@ const menuPanel=$('.menu-panel');
 menuPanel.inert=true;
 function setMenu(open){
   const wasOpen=body.classList.contains('menu-open');
-  if (open) stopSmoothScroll();
   body.classList.toggle('menu-open',open);
   menuButton.setAttribute('aria-expanded',String(open));
   menuButton.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');
@@ -802,11 +697,6 @@ for(let index=0;index<36;index++){
   piece.className='candy-piece'+([14,20,26].includes(index)?' is-match':'');
   $('.candy-board').append(piece);
 }
-// Yield immediately when the user takes hold of the native scrollbar.
-addEventListener('pointerdown',event=>{
-  if(event.clientX>=document.documentElement.clientWidth)stopSmoothScroll();
-},{passive:true});
-
 // Cursor animation sleeps once it catches up, rather than running continuously.
 const cursor=$('.cursor');
 const cursorLabel=$('.cursor span');

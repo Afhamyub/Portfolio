@@ -54,11 +54,9 @@ rAF loops, scroll listeners that animate, or a scrolling library — hook into t
 - `render(time)` — eases `state` toward `targets()` with an exponential (frame-rate independent)
   lerp and paints every scene. It self-schedules while anything is unsettled, then stops. Request a
   frame with `requestRender()`.
-- **Custom damped scrolling**: on fine-pointer desktops with motion enabled (`canLockScroll()`),
-  `wheel` and keyboard events are `preventDefault`ed and routed through `setScrollTarget()` /
-  `smoothScrollTick()`, which drive `window.scrollTo` itself. On touch, narrow viewports, or with
-  reduced motion, native scrolling is left alone. Any new scroll-affecting feature must work in both
-  modes.
+- Native scrolling owns wheel, touch, and keyboard input at every viewport size. The scene engine
+  reads `scrollY` but never intercepts scroll input. The desktop Work gallery maps its pinned
+  vertical travel to a horizontal track; its buttons and dragging also navigate that track.
 - `reduced` (from `matchMedia('(prefers-reduced-motion: reduce)')`) is live — the listener re-runs
   `measure()`, stops the intro, the smooth scroller and the charm physics. New animation must branch
   on it rather than assume motion.
@@ -82,8 +80,7 @@ study, the Candy Crush board, the custom cursor, and the mobile menu.
   (eye tracking, blinks, drifting doodles, 8 fps line boil). That loop is the one exception to the
   single-engine rule above — nothing in it is scroll-linked — and it runs only while the footer is on
   screen and the tab is visible, never under reduced motion. Because the built SVG is taller than the
-  markup it replaces, it dispatches a `resize` event so `script.js` re-measures; without that the
-  damped scroller clamps short of the page's new bottom.
+  markup it replaces, it dispatches a `resize` event so `script.js` re-measures the page geometry.
 
 ### CSS (`dist/styles.css`)
 
