@@ -262,10 +262,70 @@ for(const field of starfields) {
   });
 }
 
-function movePage(top, behavior = reduced ? 'instant' : 'smooth') {
-  const mode=behavior==='smooth' && Math.abs(top-scrollY)>innerHeight*2 ? 'instant' : behavior;
-  window.scrollTo({top,behavior:mode});
+let pageScrollFrame=0;
+let wheelFrame=0, wheelTarget=0, wheelTime=0, wheelLastPosition=0;
+function stopPageScroll() {
+  if (pageScrollFrame) cancelAnimationFrame(pageScrollFrame);
+  pageScrollFrame=0;
 }
+function stopWheelScroll() {
+  if (wheelFrame) cancelAnimationFrame(wheelFrame);
+  wheelFrame=0;
+  wheelTime=0;
+  wheelTarget=wheelLastPosition=scrollY;
+}
+function movePage(top, behavior = reduced ? 'instant' : 'smooth') {
+  stopPageScroll();
+  stopWheelScroll();
+  const destination=Math.max(0,Math.min(top,document.documentElement.scrollHeight-innerHeight));
+  const start=scrollY, distance=destination-start;
+  if (behavior!=='smooth' || reduced || Math.abs(distance)<2) {
+    window.scrollTo({top:destination,behavior:'instant'});
+    return;
+  }
+  // Cap long section jumps so they move continuously without a multi-second wait.
+  const duration=Math.min(700,300+Math.abs(distance)*.06);
+  let started=0;
+  function tick(time) {
+    if (!started) started=time;
+    const progress=Math.min(1,(time-started)/duration);
+    const eased=1-Math.pow(1-progress,3);
+    window.scrollTo({top:start+distance*eased,behavior:'instant'});
+    pageScrollFrame=progress<1 ? requestAnimationFrame(tick) : 0;
+  }
+  pageScrollFrame=requestAnimationFrame(tick);
+}
+const finePointer=matchMedia('(pointer:fine)');
+function smoothWheel(time) {
+  if (wheelTime && Math.abs(scrollY-wheelLastPosition)>2) {stopWheelScroll();return}
+  const delta=Math.min(50,wheelTime ? time-wheelTime : 16.7);
+  wheelTime=time;
+  const next=wheelTarget+(scrollY-wheelTarget)*Math.exp(-delta/65);
+  const settled=Math.abs(wheelTarget-next)<.5;
+  window.scrollTo({top:settled?wheelTarget:next,behavior:'instant'});
+  wheelLastPosition=scrollY;
+  wheelFrame=settled ? 0 : requestAnimationFrame(smoothWheel);
+}
+addEventListener('wheel',event=>{
+  if (reduced || !finePointer.matches || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
+      event.deltaMode!==0 || Math.abs(event.deltaY)<80 || Math.abs(event.deltaX)>Math.abs(event.deltaY) ||
+      event.target.closest('.menu-panel,textarea,select') ||
+      (!horizontal && event.target.closest('.work-window'))) {stopWheelScroll();return}
+  const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);
+  if ((scrollY<=0 && event.deltaY<0) || (scrollY>=max && event.deltaY>0)) {stopWheelScroll();return}
+  event.preventDefault();
+  stopPageScroll();
+  if (!wheelFrame) wheelTarget=scrollY;
+  wheelTarget=Math.max(0,Math.min(max,Math.max(scrollY-innerHeight,Math.min(scrollY+innerHeight,wheelTarget+event.deltaY))));
+  if (!wheelFrame) wheelFrame=requestAnimationFrame(smoothWheel);
+},{passive:false});
+for (const event of ['touchstart','pointerdown'])
+  addEventListener(event,()=>{stopPageScroll();stopWheelScroll()},{passive:true});
+addEventListener('keydown',event=>{
+  if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)) {
+    stopPageScroll();stopWheelScroll();
+  }
+});
 
 function measure() {
   resizeFrame = 0;
@@ -443,12 +503,16 @@ addEventListener('load', measure, {once:true});
 document.fonts.ready.then(measure);
 motionPreference.addEventListener('change',event => {
   reduced = event.matches;
+  if (reduced) {stopPageScroll();stopWheelScroll()}
   body.classList.toggle('motion-enabled',!reduced);
   if (reduced) finishIntro();
   if (reduced) stopCharm();
   measure();
 });
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestRender()});
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden) {stopPageScroll();stopWheelScroll()}
+  else requestRender();
+});
 measure();
 
 function navigateHash(hash, behavior = reduced ? 'instant' : 'smooth') {

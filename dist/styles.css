@@ -512,6 +512,8 @@ footer{border-top:var(--bw) solid var(--line);color:var(--muted)}
 }
 
 /* Field notebook: let evidence lead, then quiet the supporting surfaces. */
+/* Programmatic section links own their short easing; native input stays native. */
+html{scroll-behavior:auto}
 .work{background:var(--ink)}
 .work .section-head{margin-bottom:16px}
 .work-toolbar{margin-bottom:16px}
