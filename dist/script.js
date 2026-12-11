@@ -10,44 +10,83 @@ body.classList.add('js');
 body.classList.toggle('motion-enabled', !reduced);
 
 const intro = $('.intro');
-let introFinished = false;
-let introAnimations = [];
+let introExiting = false;
+let introReleased = false;
+const introAnimations = [];
+const introExitAnimations = [];
 let introTimer;
-function revealLanding() {
-  if (reduced) return;
-  const pieces = [
-    ['.wordmark', 0], ['.nav-menu', 70], ['.header-actions', 140]
-  ];
-  if (scrollY < innerHeight / 2) pieces.push(
-    ['.hero-meta', 80], ['.hero-kicker', 160],
-    ['.hero h1 span:first-child', 230], ['.hero h1 span:last-child', 300],
-    ['.hero-bottom', 390], ['.portrait-rails', 240], ['.scroll-cue', 470]
-  );
-  for (const [selector, delay] of pieces) {
-    const element = $(selector);
-    if (!element) continue;
-    element.animate(
-      [{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],
-      {duration:620,delay,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'}
-    );
+function releaseIntro() {
+  if (introReleased) return;
+  introReleased = true;
+  clearTimeout(introTimer);
+  intro.remove();
+  introAnimations.concat(introExitAnimations).forEach(animation=>animation.cancel());
+  body.classList.remove('intro-active');
+  $('.site-header').inert = false;
+  $('main').inert = false;
+}
+function buildIntroSlices() {
+  const host = $('.intro-slices');
+  const lockup = $('.intro-lockup');
+  const frame = intro.getBoundingClientRect();
+  const rect = lockup.getBoundingClientRect();
+  const groups = $$('.intro-mark g',lockup).map(group=>{
+    const style = getComputedStyle(group);
+    return {transform:style.transform,opacity:style.opacity};
+  });
+  const labelStyle = getComputedStyle($('.intro-label',lockup));
+  const labelOpacity = labelStyle.opacity;
+  const labelTransform = labelStyle.transform;
+  const count = 12;
+  for (let index = 0; index < count; index++) {
+    const slice = document.createElement('div');
+    slice.className = 'intro-slice';
+    slice.style.left = `${index * 100 / count}%`;
+    slice.style.width = `calc(${100 / count}% + 1px)`;
+    slice.style.willChange = 'transform';
+    const columnLeft = frame.left + index * frame.width / count;
+    if (columnLeft < rect.right && columnLeft + frame.width / count + 1 > rect.left) {
+      const copy = lockup.cloneNode(true);
+      copy.classList.add('intro-slice-lockup');
+      copy.style.left = `${rect.left - columnLeft}px`;
+      copy.style.top = `${rect.top - frame.top}px`;
+      copy.style.width = `${rect.width}px`;
+      $$('.intro-mark path',copy).forEach(path=>{ path.style.strokeDashoffset = '0'; });
+      $$('.intro-mark g',copy).forEach((group,part)=>{
+        group.style.transform = groups[part].transform;
+        group.style.opacity = groups[part].opacity;
+      });
+      const label = $('.intro-label',copy);
+      label.style.opacity = labelOpacity;
+      label.style.transform = labelTransform;
+      slice.append(copy);
+    }
+    host.append(slice);
   }
+  lockup.style.visibility = 'hidden';
+  return $$('.intro-slice',host);
 }
 function finishIntro(immediate=false) {
-  if (introFinished) return;
-  introFinished = true;
+  if (introReleased) return;
+  if (immediate || reduced) { releaseIntro(); return; }
+  if (introExiting) return;
+  introExiting = true;
   clearTimeout(introTimer);
-  const release = () => {
-    introAnimations.forEach(animation=>animation.cancel());
-    body.classList.remove('intro-active');
-    $('.site-header').inert=false;
-    $('main').inert=false;
-    revealLanding();
-    intro.remove();
-  };
-  if (immediate || reduced) { release(); return; }
+  const slices = buildIntroSlices();
   intro.style.pointerEvents = 'none';
-  const exit = intro.animate([{opacity:1},{opacity:0}], {duration:380, easing:'cubic-bezier(.23,1,.32,1)', fill:'forwards'});
-  exit.finished.then(release).catch(release);
+  slices.forEach((slice,index)=>{
+    introExitAnimations.push(slice.animate(
+      [{transform:'translate3d(0,0,0)'},{transform:'translate3d(0,-103%,0)'}],
+      {duration:756,delay:60 + index * 35,easing:'cubic-bezier(.76,0,.24,1)',fill:'forwards'}
+    ));
+  });
+  introExitAnimations.push(
+    $('.intro-veil').animate([{opacity:1},{opacity:0}],{duration:800,delay:80,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}),
+    $('.intro-skip').animate([{opacity:1},{opacity:0}],{duration:160,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'})
+  );
+  // Only a recovery path: never cut a slow compositor's curtain in mid-flight.
+  introTimer = setTimeout(releaseIntro, 5000);
+  Promise.allSettled(introExitAnimations.map(animation=>animation.finished)).then(releaseIntro);
 }
 if (reduced) {
   finishIntro(true);
@@ -75,9 +114,9 @@ if (reduced) {
     ));
   });
   // The exit follows the actual animation completion, even when frames are slow.
-  introTimer = setTimeout(finishIntro, 4000);
-  Promise.allSettled(introAnimations.map(animation=>animation.finished)).then(()=>{
-    if (introFinished) return;
+  introTimer = setTimeout(finishIntro, 8000);
+  Promise.allSettled([...introAnimations.map(animation=>animation.finished),document.fonts?.ready || Promise.resolve()]).then(()=>{
+    if (introExiting || introReleased) return;
     clearTimeout(introTimer);
     introTimer = setTimeout(finishIntro, 320);
   });

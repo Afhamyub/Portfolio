@@ -4,8 +4,13 @@
 @font-face{font-family:"IBM Plex Sans";src:url("assets/fonts/ibm-plex-sans/600.ttf") format("truetype");font-weight:600;font-display:swap}
 @font-face{font-family:"IBM Plex Sans";src:url("assets/fonts/ibm-plex-sans/700.ttf") format("truetype");font-weight:700;font-display:swap}
 /* The same AA linework used in the header becomes the opening signature. */
-.intro{background:var(--ink)}
-.intro-lockup{width:min(240px,70vw);display:grid;justify-items:center;gap:12px}
+.intro{background:transparent}
+.intro-veil,.intro-slices{position:absolute;inset:0;pointer-events:none}
+.intro-veil,.intro-slice{background:var(--ink)}
+.intro-slice{position:absolute;top:0;height:100%;overflow:hidden}
+.intro-lockup{width:min(240px,70vw);display:grid;justify-items:center;gap:12px;z-index:2}
+.intro-slice-lockup{position:absolute;z-index:0}
+.intro-skip{z-index:3}
 .intro-mark{display:block;width:clamp(112px,20vw,152px);height:auto;overflow:visible;color:var(--paper);stroke:currentColor;stroke-width:1.35;stroke-linecap:square;stroke-linejoin:miter}
 .intro-mark path{stroke-dasharray:80;stroke-dashoffset:80}
 .intro-label{opacity:0}
