@@ -308,6 +308,7 @@ function smoothWheel(time) {
   wheelFrame=settled ? 0 : requestAnimationFrame(smoothWheel);
 }
 addEventListener('wheel',event=>{
+  if (document.querySelector('dialog[open]') || document.body.classList.contains('menu-open')) {stopWheelScroll();return}
   if (reduced || !finePointer.matches || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
       event.deltaMode!==0 || Math.abs(event.deltaY)<1 || Math.abs(event.deltaX)>Math.abs(event.deltaY) ||
       event.target.closest('.menu-panel,textarea,select') ||
@@ -375,7 +376,7 @@ function measure() {
     const canvas=document.createElement('canvas');
     canvas.width=Math.ceil(fontSize*2);canvas.height=Math.ceil(fontSize*2);
     const context=canvas.getContext('2d',{willReadFrequently:true});
-    context.font='700 '+fontSize+'px Georgia';
+    context.font='700 '+fontSize+'px '+getComputedStyle(portalText).fontFamily;
     const metrics=context.measureText('B');
     const sampleY=Math.round(fontSize-metrics.actualBoundingBoxAscent*.5);
     context.fillText('B',16,fontSize);
@@ -530,7 +531,7 @@ function navigateHash(hash, behavior = reduced ? 'instant' : 'smooth') {
   }
   const target = document.getElementById(id);
   if (target) {
-    movePage(absoluteTop(target)-(id==='about'||id==='home'?0:88),behavior);
+    movePage(absoluteTop(target)-(id==='about'||id==='home'?0:document.querySelector('.site-header').offsetHeight+16),behavior);
     if (id==='main') target.focus({preventScroll:true});
   }
 }

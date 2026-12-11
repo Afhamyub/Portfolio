@@ -8,10 +8,12 @@
   <title>Afham Ayub — Code, games &amp; experiments</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2306080d'/%3E%3Cpath d='M15 45 29 17h7l13 28h-9l-2-6H26l-3 6Zm14-13h7l-3-9Z' fill='%23dfe3e9'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css?v=scroll-3" />
+  <link rel="stylesheet" href="studio.css?v=studio-2" />
+  <script src="studio.js?v=studio-2"></script>
   <link rel="preload" href="assets/fonts/baunk/Baunk.ttf" as="font" type="font/ttf" crossorigin />
-  <link rel="preload" href="assets/fonts/dm-sans/DMSans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/ibm-plex-sans/400.ttf" as="font" type="font/ttf" crossorigin />
   <script src="journey-energy.js?v=ribbon-2" defer></script>
-  <script src="script.js?v=scroll-3" defer></script>
+  <script src="script.js?v=studio-2" defer></script>
   <script src="journey-text.js?v=journey-wipe-1" defer></script>
   <script src="nav-menu.js?v=nav-1" defer></script>
   <script src="footer-crew.js?v=crew-1" defer></script>
@@ -35,7 +37,7 @@
   <div class="scroll-progress" aria-hidden="true"></div>
 
   <header class="site-header">
-    <a class="wordmark chase" href="#home" aria-label="Afham Ayub, back to home">AA<span>/01</span></a>
+    <a class="wordmark chase" href="#home" aria-label="Afham Ayub, back to home"><svg class="aa-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 30 13 8l10 22M8 21h10M17 30 27 8l10 22M22 21h10"/></svg><span>afham / studio</span></a>
     <nav class="nav-menu" aria-label="Primary navigation">
       <ul class="nav-list">
         <li class="nav-item" data-menu>
@@ -65,7 +67,8 @@
       </ul>
     </nav>
     <div class="header-actions">
-      <div class="availability">BSCS <span>/</span> Semester 03</div>
+      <button class="studio-control command-launch" type="button" aria-label="Search sections (Control or Command K)" aria-haspopup="dialog" aria-controls="command-dialog">⌘ K</button>
+      <button class="studio-control theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 13A9 9 0 0 1 11 3.3 9 9 0 1 0 20.7 13Z"/></svg></button>
       <button class="menu-toggle chase" type="button" aria-label="Open navigation menu" aria-controls="navigation-panel" aria-expanded="false"><span></span><span></span></button>
     </div>
   </header>
@@ -75,6 +78,16 @@
     <nav aria-label="Mobile navigation"><a href="#work"><span>01</span>Work</a><a href="#about"><span>02</span>About</a><a href="#expertise"><span>03</span>Interests</a><a href="#journey"><span>04</span>Journey</a><a href="#contact"><span>05</span>Contact</a></nav>
     <a class="menu-email" href="mailto:afhamayub.001@gmail.com">afhamayub.001@gmail.com</a>
   </div>
+
+  <dialog class="command-dialog" id="command-dialog" aria-labelledby="command-title">
+    <div class="command-heading"><h2 id="command-title">Find your way</h2><button class="studio-control command-close" type="button" aria-label="Close search">Esc</button></div>
+    <label class="sr-only" for="command-search">Search portfolio sections</label>
+    <input id="command-search" type="search" placeholder="Search sections…" autocomplete="off" />
+    <nav class="command-links" aria-label="Quick navigation">
+      <a href="#home">Home <span>01</span></a><a href="#work">Selected work <span>02</span></a><a href="#about">About Afham <span>03</span></a><a href="#expertise">Interests <span>04</span></a><a href="#journey">Journey <span>05</span></a><a href="#contact">Contact <span>06</span></a>
+    </nav>
+    <p class="command-empty" hidden>No matching sections. Try “work” or “about”.</p>
+  </dialog>
 
   <main id="main" tabindex="-1">
     <section class="hero" id="home">
