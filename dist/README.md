@@ -8,7 +8,7 @@ A motion-led personal portfolio for **Afham Ayub**, a BS Computer Science studen
 
 ## About
 
-This portfolio brings together my interests in creative development, game logic, agentic AI, automation, and sketching. It includes interactive studies inspired by projects such as my chess game and Candy Crush prototype.
+This portfolio brings together my interests in creative development, game logic, agentic AI, automation. It includes interactive studies inspired by projects such as my chess game and Candy Crush prototype.
 
 ## Highlights
 
@@ -19,27 +19,29 @@ This portfolio brings together my interests in creative development, game logic,
 - Horizontally scrolling selected-work gallery
 - Responsive desktop, tablet, and mobile layouts
 - Keyboard-friendly controls and reduced-motion support
-- Grain, halftone, and monochrome editorial art direction
+- Muted editorial light and dark themes with an original AA mark
+- Section search, a draggable crochet charm, and an animated sketchbook footer
 
 ## Built with
 
 - Semantic HTML
 - CSS
 - Vanilla JavaScript
-- Anime.js
 - Local display fonts and image assets
 
 No React, Tailwind, GSAP, Lenis, or build step is required.
 
 ## Run locally
 
-Serve the repository root with any static server. For example:
+Serve the repository root (GitHub Pages) or `dist/` (static hosting) with any static server. For example:
 
 ```bash
 python -m http.server 4173
 ```
 
 Then open `http://localhost:4173`.
+
+The root site and `dist/` contain the same published files. Keep both copies in sync when editing.
 
 ## Links
 

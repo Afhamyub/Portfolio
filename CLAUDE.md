@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Single-page personal portfolio for Afham Ayub. Hand-written semantic HTML, CSS and vanilla
 JavaScript — **no build step, no framework, no package.json, no npm dependencies**. All shipped
-source lives in `dist/` (which is both the source directory and the deploy root).
+source lives in `dist/`, with a matching root copy for GitHub Pages.
 
 `AGENTS.md` holds the design rules for this project (8px spacing scale, CSS variables, no React /
 Tailwind / extra dependencies, reduced-motion support, responsive checks). Follow it.
@@ -34,7 +34,7 @@ it is on).
 
 - `.openai/hosting.json` publishes `dist/` as a static site.
 - `dist/.nojekyll` + `dist/README.md` support GitHub Pages at `afhamyub.github.io/Portfolio`.
-- Git history tracks only `dist/` and `.gitignore`; screenshots, `.sites-runtime/` (gitignored
+- Git history tracks both the root GitHub Pages site and `dist/`; screenshots, `.sites-runtime/` (gitignored
   scratch QA scripts and captures) and `.playwright-mcp/` are local scratch, not deliverables.
 
 ## Architecture
@@ -103,8 +103,7 @@ Local display fonts (`Baunk`, `Glusp`, `Nafta`) are `@font-face`-loaded from `di
 `*-224.png`); `index.html` references the small ones with explicit `width`/`height`, `decoding`,
 and `loading`/`fetchpriority` hints. Keep those attributes — `measure()` depends on stable layout.
 
-`dist/vendor/anime.umd.min.js` is vendored but **currently unreferenced**; the README's claim about
-Anime.js is stale. Do not start depending on it without a reason.
+There are no runtime package dependencies. Keep the root and `dist/` copies aligned.
 
 ### Content
 
