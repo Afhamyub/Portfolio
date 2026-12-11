@@ -298,7 +298,7 @@ function movePage(top, behavior = reduced ? 'instant' : 'smooth', durationOverri
   pageScrollFrame=requestAnimationFrame(tick);
 }
 const finePointer=matchMedia('(pointer:fine)');
-const wheelScale=.55;
+const wheelScale=.5;
 // One brief magnetic catch per visit, only when the complete profile fits.
 // Reverse input, navigation, touch and keyboard all interrupt via stopPageScroll.
 function captureAboutRest(destination) {
@@ -317,7 +317,7 @@ function smoothWheel(time) {
   if (captureAboutRest(wheelTarget)) return;
   const delta=Math.min(50,wheelTime ? time-wheelTime : 16.7);
   wheelTime=time;
-  const next=wheelTarget+(scrollY-wheelTarget)*Math.exp(-delta/65);
+  const next=wheelTarget+(scrollY-wheelTarget)*Math.exp(-delta/90);
   const settled=Math.abs(wheelTarget-next)<.5;
   window.scrollTo({top:settled?wheelTarget:next,behavior:'instant'});
   wheelLastPosition=scrollY;
@@ -325,7 +325,7 @@ function smoothWheel(time) {
 }
 addEventListener('wheel',event=>{
   if (document.querySelector('dialog[open]') || document.body.classList.contains('menu-open')) {stopWheelScroll();return}
-  if (reduced || !finePointer.matches || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
+  if (reduced || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
       event.deltaMode!==0 || Math.abs(event.deltaY)<1 || Math.abs(event.deltaX)>Math.abs(event.deltaY) ||
       event.target.closest('.menu-panel,textarea,select') ||
       (!horizontal && event.target.closest('.work-window'))) {stopWheelScroll();return}
@@ -364,7 +364,7 @@ function measure() {
   hero.style.setProperty('--hero-height', heroStage.offsetHeight + 'px');
   hero.style.setProperty('--hero-pin-top', Math.min(0,height-heroStage.offsetHeight) + 'px');
   journeyEnergy.resize();
-  const travel = reduced ? 0 : height * .9;
+  const travel = reduced ? 0 : height * (viewport<=820 ? 1.25 : .9);
   const aboutHold = !reduced && viewport>820 && aboutContent.offsetHeight<=height+2 ? height*.45 : 0;
   about.style.setProperty('--about-height', aboutContent.offsetHeight + 'px');
   about.style.setProperty('--portal-travel', travel + 'px');
