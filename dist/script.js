@@ -264,7 +264,9 @@ for(const field of starfields) {
 
 let pageScrollFrame=0;
 let wheelFrame=0, wheelTarget=0, wheelTime=0, wheelLastPosition=0;
+let aboutRestUntil=0, aboutRestUsed=false;
 function stopPageScroll() {
+  aboutRestUntil=0;
   if (pageScrollFrame) cancelAnimationFrame(pageScrollFrame);
   pageScrollFrame=0;
 }
@@ -274,7 +276,7 @@ function stopWheelScroll() {
   wheelTime=0;
   wheelTarget=wheelLastPosition=scrollY;
 }
-function movePage(top, behavior = reduced ? 'instant' : 'smooth') {
+function movePage(top, behavior = reduced ? 'instant' : 'smooth', durationOverride) {
   stopPageScroll();
   stopWheelScroll();
   const destination=Math.max(0,Math.min(top,document.documentElement.scrollHeight-innerHeight));
@@ -284,7 +286,7 @@ function movePage(top, behavior = reduced ? 'instant' : 'smooth') {
     return;
   }
   // Cap long section jumps so they move continuously without a multi-second wait.
-  const duration=Math.min(700,300+Math.abs(distance)*.06);
+  const duration=durationOverride ?? Math.min(700,300+Math.abs(distance)*.06);
   let started=0;
   function tick(time) {
     if (!started) started=time;
@@ -297,8 +299,22 @@ function movePage(top, behavior = reduced ? 'instant' : 'smooth') {
 }
 const finePointer=matchMedia('(pointer:fine)');
 const wheelScale=.55;
+// One brief magnetic catch per visit, only when the complete profile fits.
+// Reverse input, navigation, touch and keyboard all interrupt via stopPageScroll.
+function captureAboutRest(destination) {
+  if (reduced || !geometry.aboutHold || !finePointer.matches) return false;
+  const start=geometry.aboutTop, end=start+geometry.travel;
+  if (scrollY<start+geometry.travel*.3 || scrollY>end+geometry.aboutHold+innerHeight*.5) aboutRestUsed=false;
+  if (aboutRestUsed || destination<=scrollY || scrollY<start+geometry.travel*.6 || scrollY>end+geometry.aboutHold*.1 || destination<start+geometry.travel*.9) return false;
+  aboutRestUsed=true;
+  movePage(end+geometry.aboutHold*.2,'smooth',450);
+  // Includes the 450ms approach and a 250ms reading beat; wheel momentum is discarded.
+  aboutRestUntil=performance.now()+700;
+  return true;
+}
 function smoothWheel(time) {
   if (wheelTime && Math.abs(scrollY-wheelLastPosition)>2) {stopWheelScroll();return}
+  if (captureAboutRest(wheelTarget)) return;
   const delta=Math.min(50,wheelTime ? time-wheelTime : 16.7);
   wheelTime=time;
   const next=wheelTarget+(scrollY-wheelTarget)*Math.exp(-delta/65);
@@ -316,6 +332,8 @@ addEventListener('wheel',event=>{
   const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);
   if ((scrollY<=0 && event.deltaY<0) || (scrollY>=max && event.deltaY>0)) {stopWheelScroll();return}
   event.preventDefault();
+  if (event.deltaY>0 && performance.now()<aboutRestUntil) return;
+  if (captureAboutRest((wheelFrame?wheelTarget:scrollY)+event.deltaY*wheelScale)) return;
   stopPageScroll();
   if (Math.abs(event.deltaY)<80) {
     stopWheelScroll();
@@ -338,6 +356,8 @@ addEventListener('keydown',event=>{
 function measure() {
   resizeFrame = 0;
   scenePainted = false;
+  if (aboutRestUntil) stopPageScroll();
+  aboutRestUsed=false;
   const viewport = document.documentElement.clientWidth;
   const height = innerHeight;
   // Keep scroll travel even when the hero's content is taller than the viewport.
@@ -345,8 +365,10 @@ function measure() {
   hero.style.setProperty('--hero-pin-top', Math.min(0,height-heroStage.offsetHeight) + 'px');
   journeyEnergy.resize();
   const travel = reduced ? 0 : height * .9;
+  const aboutHold = !reduced && viewport>820 && aboutContent.offsetHeight<=height+2 ? height*.45 : 0;
   about.style.setProperty('--about-height', aboutContent.offsetHeight + 'px');
   about.style.setProperty('--portal-travel', travel + 'px');
+  about.style.setProperty('--portal-hold', aboutHold + 'px');
   // Pin the complete scene. Very short windows use the unclipped native gallery.
   horizontal = !reduced && viewport > 820 && height >= 520;
   work.classList.toggle('is-horizontal', horizontal);
@@ -389,7 +411,7 @@ function measure() {
     stemY=start.y-metrics.actualBoundingBoxAscent*.5;
   }
   geometry = {
-    viewport, height, cx, cy, stemX, stemY, travel,
+    viewport, height, cx, cy, stemX, stemY, travel, aboutHold,
     heroTop:absoluteTop(hero), heroRange:Math.max(1,hero.offsetHeight-height),
     railARange:Math.max(0,railA.offsetHeight-height+90),
     railBRange:Math.max(0,railB.offsetHeight-height+90),
@@ -633,10 +655,10 @@ function layoutCharm() {
   const stageRect = portraitStage.getBoundingClientRect();
   charm.size = profileCharm.offsetWidth || 80;
   charm.height = profileCharm.offsetHeight || 198;
-  charm.anchorX = stageRect.right-rigRect.left-(innerWidth<=580?36:innerWidth<=820?42:52);
+  charm.anchorX = stageRect.right-rigRect.left-(charm.size*.6+12);
   charm.anchorY = stageRect.top-rigRect.top+(innerWidth<=580?22:30);
-  charm.restX = charm.anchorX-charm.size*CHARM_LOOP_X+(innerWidth<=580?-10:14);
-  charm.restY = charm.anchorY+(innerWidth<=580?52:68);
+  charm.restX = charm.anchorX-charm.size*CHARM_LOOP_X+(innerWidth<=580?-6:8);
+  charm.restY = charm.anchorY+clamp(charm.size*.85,36,52);
   if (!charm.dragging && !charm.frame) {
     charm.x = charm.restX;
     charm.y = charm.restY;
