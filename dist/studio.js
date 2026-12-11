@@ -1,6 +1,7 @@
 /* Theme choice is applied before first paint; controls bind after parsing. */
 (() => {
   const root = document.documentElement;
+  try { if (sessionStorage.getItem('afham-intro-seen') === '1') root.classList.add('intro-seen'); } catch {}
   const systemTheme = matchMedia('(prefers-color-scheme: dark)');
   let preference;
   try { preference = localStorage.getItem('afham-theme'); } catch {}

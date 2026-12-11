@@ -17,44 +17,45 @@ function finishIntro() {
   if (introFinished) return;
   introFinished = true;
   clearTimeout(introTimer);
-  introAnimations.forEach(animation=>{
-    try{animation.commitStyles()}catch{}
-    animation.cancel();
-  });
-  body.classList.remove('intro-active');
-  $('.site-header').inert=false;
-  $('main').inert=false;
-  if (reduced || location.hash) { intro.remove(); return; }
+  try { sessionStorage.setItem('afham-intro-seen','1'); } catch {}
+  const release = () => {
+    introAnimations.forEach(animation=>animation.cancel());
+    body.classList.remove('intro-active');
+    $('.site-header').inert=false;
+    $('main').inert=false;
+    intro.remove();
+  };
+  if (reduced || location.hash || document.documentElement.classList.contains('intro-seen')) { release(); return; }
   intro.style.pointerEvents = 'none';
-  const exit = intro.animate([{opacity:1},{opacity:0}], {duration:160, easing:'ease-out', fill:'forwards'});
-  exit.finished.then(() => intro.remove()).catch(() => intro.remove());
+  const exit = intro.animate([{opacity:1},{opacity:0}], {duration:240, easing:'cubic-bezier(.23,1,.32,1)', fill:'forwards'});
+  exit.finished.then(release).catch(release);
 }
-if (reduced || location.hash) {
+if (reduced || location.hash || document.documentElement.classList.contains('intro-seen')) {
   finishIntro();
 } else {
   body.classList.add('intro-active');
   $('.site-header').inert=true;
   $('main').inert=true;
-  $$('.intro-name span').forEach((letter,index)=>{
-    introAnimations.push(letter.animate(
-      [{opacity:0,transform:'translateY(105%) rotate(8deg)'},{opacity:1,transform:'translateY(0) rotate(0)'}],
-      {duration:260,delay:index*15,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'}
+  $$('.intro-mark path').forEach((path,index)=>{
+    const length=path.getTotalLength();
+    path.style.strokeDasharray=String(length);
+    path.style.strokeDashoffset=String(length);
+    introAnimations.push(path.animate(
+      [{strokeDashoffset:length},{strokeDashoffset:0}],
+      {duration:560,delay:index*70,easing:'cubic-bezier(.77,0,.175,1)',fill:'forwards'}
     ));
   });
-  introAnimations.push($('.intro-rule i').animate(
-    [{transform:'translateX(-101%)'},{transform:'translateX(0)'}],
-    {duration:300,delay:30,easing:'cubic-bezier(.76,0,.24,1)',fill:'both'}
+  introAnimations.push($('.intro-label').animate(
+    [{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],
+    {duration:180,delay:440,easing:'cubic-bezier(.23,1,.32,1)',fill:'both'}
   ));
-  introAnimations.push($('.intro-code').animate(
-    [{opacity:0},{opacity:1}],{duration:120,delay:240,easing:'ease-out',fill:'both'}
-  ));
-  const lockupExit=$('.intro-lockup').animate(
-    [{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-8px)'}],
-    {duration:120,delay:400,easing:'ease-in',fill:'both'}
-  );
-  introAnimations.push(lockupExit);
-  lockupExit.finished.then(finishIntro).catch(()=>{});
-  introTimer = setTimeout(finishIntro, 620);
+  $$('.intro-mark g').forEach((half,index)=>{
+    introAnimations.push(half.animate(
+      [{opacity:1,transform:'translateX(0)'},{opacity:.4,transform:`translateX(${index?-12:12}px)`}],
+      {duration:240,delay:590,easing:'cubic-bezier(.77,0,.175,1)',fill:'both'}
+    ));
+  });
+  introTimer = setTimeout(finishIntro, 830);
 }
 $('.intro-skip')?.addEventListener('click', finishIntro);
 
