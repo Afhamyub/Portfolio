@@ -347,12 +347,11 @@ function measure() {
   const travel = reduced ? 0 : height * .9;
   about.style.setProperty('--about-height', aboutContent.offsetHeight + 'px');
   about.style.setProperty('--portal-travel', travel + 'px');
-  // Short desktop windows scroll the heading away before pinning the cards.
-  // The horizontal timeline starts at that pin boundary, never on pointer entry.
-  horizontal = !reduced && viewport > 820 && height >= 440;
+  // Pin the complete scene. Very short windows use the unclipped native gallery.
+  horizontal = !reduced && viewport > 820 && height >= 520;
   work.classList.toggle('is-horizontal', horizontal);
-  const pinHeight = height < 600 ? height+100 : height;
-  const pinTop = Math.min(0, height-pinHeight);
+  const pinHeight = height;
+  const pinTop = 0;
   work.style.setProperty('--work-pin-height', pinHeight + 'px');
   work.style.setProperty('--work-pin-top', pinTop + 'px');
   const range = Math.max(0, workTrack.scrollWidth - workWindow.clientWidth);
