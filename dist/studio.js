@@ -7,7 +7,7 @@
   if (preference !== 'light' && preference !== 'dark') preference = null;
   function applyTheme(theme) {
     root.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#111214' : '#fafaf8';
+    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#111214' : '#eeede9';
     const button = document.querySelector('.theme-toggle');
     if (button) {
       button.setAttribute('aria-pressed', String(theme === 'dark'));
