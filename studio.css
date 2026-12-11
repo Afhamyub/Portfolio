@@ -3,8 +3,7 @@
 @font-face{font-family:"IBM Plex Sans";src:url("assets/fonts/ibm-plex-sans/500.ttf") format("truetype");font-weight:500;font-display:swap}
 @font-face{font-family:"IBM Plex Sans";src:url("assets/fonts/ibm-plex-sans/600.ttf") format("truetype");font-weight:600;font-display:swap}
 @font-face{font-family:"IBM Plex Sans";src:url("assets/fonts/ibm-plex-sans/700.ttf") format("truetype");font-weight:700;font-display:swap}
-/* The same AA linework used in the header becomes a brief first-visit signature. */
-.intro-seen .intro{display:none}
+/* The same AA linework used in the header becomes the opening signature. */
 .intro{background:var(--ink)}
 .intro-lockup{width:min(240px,70vw);display:grid;justify-items:center;gap:12px}
 .intro-mark{display:block;width:clamp(112px,20vw,152px);height:auto;overflow:visible;color:var(--paper);stroke:currentColor;stroke-width:1.35;stroke-linecap:square;stroke-linejoin:miter}

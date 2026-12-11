@@ -13,25 +13,44 @@ const intro = $('.intro');
 let introFinished = false;
 let introAnimations = [];
 let introTimer;
-function finishIntro() {
+function revealLanding() {
+  if (reduced) return;
+  const pieces = [
+    ['.wordmark', 0], ['.nav-menu', 70], ['.header-actions', 140]
+  ];
+  if (scrollY < innerHeight / 2) pieces.push(
+    ['.hero-meta', 80], ['.hero-kicker', 160],
+    ['.hero h1 span:first-child', 230], ['.hero h1 span:last-child', 300],
+    ['.hero-bottom', 390], ['.portrait-rails', 240], ['.scroll-cue', 470]
+  );
+  for (const [selector, delay] of pieces) {
+    const element = $(selector);
+    if (!element) continue;
+    element.animate(
+      [{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],
+      {duration:620,delay,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'}
+    );
+  }
+}
+function finishIntro(immediate=false) {
   if (introFinished) return;
   introFinished = true;
   clearTimeout(introTimer);
-  try { sessionStorage.setItem('afham-intro-seen','1'); } catch {}
   const release = () => {
     introAnimations.forEach(animation=>animation.cancel());
     body.classList.remove('intro-active');
     $('.site-header').inert=false;
     $('main').inert=false;
+    revealLanding();
     intro.remove();
   };
-  if (reduced || location.hash || document.documentElement.classList.contains('intro-seen')) { release(); return; }
+  if (immediate || reduced) { release(); return; }
   intro.style.pointerEvents = 'none';
-  const exit = intro.animate([{opacity:1},{opacity:0}], {duration:240, easing:'cubic-bezier(.23,1,.32,1)', fill:'forwards'});
+  const exit = intro.animate([{opacity:1},{opacity:0}], {duration:380, easing:'cubic-bezier(.23,1,.32,1)', fill:'forwards'});
   exit.finished.then(release).catch(release);
 }
-if (reduced || location.hash || document.documentElement.classList.contains('intro-seen')) {
-  finishIntro();
+if (reduced) {
+  finishIntro(true);
 } else {
   body.classList.add('intro-active');
   $('.site-header').inert=true;
@@ -42,22 +61,28 @@ if (reduced || location.hash || document.documentElement.classList.contains('int
     path.style.strokeDashoffset=String(length);
     introAnimations.push(path.animate(
       [{strokeDashoffset:length},{strokeDashoffset:0}],
-      {duration:560,delay:index*70,easing:'cubic-bezier(.77,0,.175,1)',fill:'forwards'}
+      {duration:900,delay:index*150,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}
     ));
   });
   introAnimations.push($('.intro-label').animate(
     [{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],
-    {duration:180,delay:440,easing:'cubic-bezier(.23,1,.32,1)',fill:'both'}
+    {duration:280,delay:940,easing:'cubic-bezier(.23,1,.32,1)',fill:'both'}
   ));
   $$('.intro-mark g').forEach((half,index)=>{
     introAnimations.push(half.animate(
       [{opacity:1,transform:'translateX(0)'},{opacity:.4,transform:`translateX(${index?-12:12}px)`}],
-      {duration:240,delay:590,easing:'cubic-bezier(.77,0,.175,1)',fill:'both'}
+      {duration:360,delay:1260,easing:'cubic-bezier(.77,0,.175,1)',fill:'both'}
     ));
   });
-  introTimer = setTimeout(finishIntro, 830);
+  // The exit follows the actual animation completion, even when frames are slow.
+  introTimer = setTimeout(finishIntro, 4000);
+  Promise.allSettled(introAnimations.map(animation=>animation.finished)).then(()=>{
+    if (introFinished) return;
+    clearTimeout(introTimer);
+    introTimer = setTimeout(finishIntro, 320);
+  });
 }
-$('.intro-skip')?.addEventListener('click', finishIntro);
+$('.intro-skip')?.addEventListener('click', ()=>finishIntro(true));
 
 const hero = $('.hero');
 const heroStage = $('.hero-stage');
@@ -535,7 +560,7 @@ motionPreference.addEventListener('change',event => {
   reduced = event.matches;
   if (reduced) {stopPageScroll();stopWheelScroll()}
   body.classList.toggle('motion-enabled',!reduced);
-  if (reduced) finishIntro();
+  if (reduced) finishIntro(true);
   if (reduced) stopCharm();
   measure();
 });
@@ -562,7 +587,7 @@ $$('a[href^="#"]').forEach(link => link.addEventListener('click',event => {
   if (!document.getElementById(hash.slice(1))) return;
   event.preventDefault();
   setMenu(false);
-  finishIntro();
+  finishIntro(true);
   history.pushState(null,'',hash);
   navigateHash(hash);
 }));
@@ -625,7 +650,7 @@ function setMenu(open){
 }
 menuButton.addEventListener('click',()=>setMenu(!body.classList.contains('menu-open')));
 addEventListener('keydown',event=>{
-  if(event.key==='Escape'){setMenu(false);finishIntro()}
+  if(event.key==='Escape'){setMenu(false);finishIntro(true)}
   if(event.key==='Tab'&&body.classList.contains('menu-open')){
     const items=[menuButton,...$$('a',menuPanel)];
     const index=items.indexOf(document.activeElement);
