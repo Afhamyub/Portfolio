@@ -199,3 +199,32 @@ footer{font:11px/1.6 var(--mono)}
 @media(max-width:820px){.project-list{padding-inline:14px}.project-card{scroll-snap-align:center}}
 @media(max-width:580px){.project-list{padding-inline:4px}}
 @media(prefers-reduced-motion:reduce){.hero-stage{height:auto;min-height:100svh}.marquee-track{width:100%;min-width:0;white-space:normal;flex-wrap:wrap;justify-content:center;gap:8px 16px}.marquee-track>[aria-hidden]{display:none}}
+
+/* Monochrome title glitch: hidden measures keep both words perfectly still. */
+.hero h1{display:flex;align-items:baseline;gap:.18em;white-space:nowrap;font:600 clamp(48px,6.8vw,88px)/1.08 var(--sans);letter-spacing:-.055em}
+.hero h1 .title-secondary{margin:0}
+.hero h1>span.hero-glitch-line{position:relative;isolation:isolate}
+.hero-glitch-measure{display:block;visibility:hidden;white-space:nowrap}
+.hero-glitch-face,.hero-glitch-slice{position:absolute;inset:0;display:block;white-space:nowrap;pointer-events:none;color:inherit}
+.hero-glitch-slice{opacity:0}
+.hero-glitch-line.is-glitching .hero-glitch-slice-a{opacity:.46;animation:hero-glitch-a 2.8s linear both}
+.hero-glitch-line.is-glitching .hero-glitch-slice-b{opacity:.32;animation:hero-glitch-b 2.8s linear both}
+.hero-glitch-line.is-glitching:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,currentColor 3px 4px);opacity:.025}
+@keyframes hero-glitch-a{
+  0%{clip-path:inset(40% 0 61% 0);transform:translate(-2px,-1px)}
+  20%{clip-path:inset(92% 0 1% 0);transform:translate(1px,2px)}
+  40%{clip-path:inset(43% 0 1% 0);transform:translate(-1px,3px)}
+  60%{clip-path:inset(25% 0 58% 0);transform:translate(3px,-1px)}
+  80%{clip-path:inset(54% 0 7% 0);transform:translate(-2px,2px)}
+  100%{clip-path:inset(58% 0 43% 0);transform:translate(2px,-2px)}
+}
+@keyframes hero-glitch-b{
+  0%{clip-path:inset(65% 0 13% 0);transform:translate(2px,1px)}
+  20%{clip-path:inset(79% 0 14% 0);transform:translate(-3px,0)}
+  40%{clip-path:inset(32% 0 52% 0);transform:translate(1px,-2px)}
+  60%{clip-path:inset(8% 0 76% 0);transform:translate(-1px,3px)}
+  80%{clip-path:inset(71% 0 2% 0);transform:translate(3px,1px)}
+  100%{clip-path:inset(15% 0 62% 0);transform:translate(-2px,-1px)}
+}
+@media(prefers-reduced-motion:reduce){.hero-glitch-slice,.hero-glitch-line:after{display:none!important}}
+@media(max-width:580px){.hero h1{font-size:clamp(28px,8.8vw,46px)}}

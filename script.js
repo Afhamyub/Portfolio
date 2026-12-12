@@ -24,6 +24,7 @@ function releaseIntro() {
   body.classList.remove('intro-active');
   $('.site-header').inert = false;
   $('main').inert = false;
+  startHeroGlitch();
 }
 function buildIntroSlices() {
   const host = $('.intro-slices');
@@ -129,6 +130,78 @@ const portraitRails = $('.portrait-rails');
 const railA = $('.rail-a');
 const railB = $('.rail-b');
 const heroCopy = $('.hero-copy');
+const heroTitle = $('.hero h1');
+const glitchCharacters = '!@#$%^&*<>{}[]|/\\~';
+const glitchLines = [...heroTitle.children].map(line=>{
+  const text = line.textContent.trim();
+  const measure = document.createElement('span');
+  measure.className = 'hero-glitch-measure';
+  measure.textContent = text;
+  const layers = ['hero-glitch-face','hero-glitch-slice hero-glitch-slice-a','hero-glitch-slice hero-glitch-slice-b'].map(className=>{
+    const layer = document.createElement('span');
+    layer.className = className;
+    layer.textContent = text;
+    return layer;
+  });
+  line.classList.add('hero-glitch-line');
+  line.setAttribute('aria-hidden','true');
+  line.replaceChildren(measure,...layers);
+  return {line,text,layers};
+});
+heroTitle.setAttribute('aria-label',glitchLines.map(({text})=>text).join(' '));
+let glitchReady = false, glitchInView = false, glitchTimer = 0;
+let glitchSteps = [];
+function setGlitchText(item,text) {
+  item.layers.forEach(layer=>{ layer.textContent = text; });
+}
+function restoreGlitchText() {
+  glitchLines.forEach(item=>setGlitchText(item,item.text));
+}
+function restoreHeroGlitch() {
+  glitchSteps.forEach(clearTimeout);
+  glitchSteps = [];
+  restoreGlitchText();
+  glitchLines.forEach(item=>item.line.classList.remove('is-glitching'));
+}
+function queueHeroGlitch(delay=5200) {
+  clearTimeout(glitchTimer);
+  if (!glitchReady || !glitchInView || reduced || document.hidden) return;
+  glitchTimer = setTimeout(pulseHeroGlitch,delay);
+}
+function scrambleHeroGlitch() {
+  glitchLines.forEach(item=>{
+    const chars = [...item.text];
+    const index = Math.floor(Math.random() * chars.length);
+    chars[index] = glitchCharacters[Math.floor(Math.random() * glitchCharacters.length)];
+    setGlitchText(item,chars.join(''));
+  });
+}
+function pulseHeroGlitch() {
+  if (!glitchReady || !glitchInView || reduced || document.hidden) return;
+  glitchLines.forEach(item=>item.line.classList.add('is-glitching'));
+  scrambleHeroGlitch();
+  glitchSteps = [
+    setTimeout(restoreGlitchText,120),
+    setTimeout(scrambleHeroGlitch,800),
+    setTimeout(restoreGlitchText,920),
+    setTimeout(scrambleHeroGlitch,1600),
+    setTimeout(restoreGlitchText,1720),
+    setTimeout(()=>{
+      restoreHeroGlitch();
+      queueHeroGlitch();
+    },2800)
+  ];
+}
+function startHeroGlitch() {
+  if (reduced) return;
+  glitchReady = true;
+  queueHeroGlitch(800);
+}
+new IntersectionObserver(([entry])=>{
+  glitchInView = entry.isIntersecting;
+  if (glitchInView) queueHeroGlitch(800);
+  else { clearTimeout(glitchTimer); restoreHeroGlitch(); }
+},{threshold:.25}).observe(heroTitle);
 const about = $('.about-story');
 const aboutContent = $('.about-content');
 const portalCover = $('.portal-cover');
@@ -601,11 +674,18 @@ motionPreference.addEventListener('change',event => {
   body.classList.toggle('motion-enabled',!reduced);
   if (reduced) finishIntro(true);
   if (reduced) stopCharm();
+  if (reduced) { clearTimeout(glitchTimer); restoreHeroGlitch(); }
+  else if (introReleased) startHeroGlitch();
   measure();
 });
 document.addEventListener('visibilitychange',()=>{
-  if (document.hidden) {stopPageScroll();stopWheelScroll()}
-  else requestRender();
+  if (document.hidden) {
+    stopPageScroll();stopWheelScroll();
+    clearTimeout(glitchTimer);restoreHeroGlitch();
+  } else {
+    requestRender();
+    queueHeroGlitch();
+  }
 });
 measure();
 
